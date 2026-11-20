@@ -24,7 +24,9 @@ logs
 !.env.example
 public/cake_images
 
-# Local PHP database credentials
+# Local PHP credentials
 public/api/_db.php
+public/api/_summary-secrets.php
+/caketheater-summary-secrets.php
 
 #test

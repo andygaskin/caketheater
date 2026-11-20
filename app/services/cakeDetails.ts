@@ -6,6 +6,7 @@ export type CakeDetailApiResponse = {
     slug: string;
     title: string;
     description: string;
+    ct_summary?: string | null;
     created_at: string;
     cover_image_id: number;
     baker: {
@@ -42,6 +43,7 @@ export type CakeDetail = {
   slug: string;
   title: string;
   description: string;
+  summary: string;
   createdAt: string;
   coverImageId: number;
   baker: {
@@ -79,6 +81,7 @@ function normalizeCake(
     slug: apiCake.slug,
     title: apiCake.title,
     description: apiCake.description,
+    summary: apiCake.ct_summary ?? "",
     createdAt: apiCake.created_at,
     coverImageId: apiCake.cover_image_id,
     baker: {
@@ -113,7 +116,8 @@ export async function fetchCakeDetail(slug: string): Promise<CakeDetail> {
   const data: CakeDetailApiResponse = import.meta.dev
     ? (cakeDetailMock as CakeDetailApiResponse)
     : await $fetch<CakeDetailApiResponse>(
-        `https://caketheater.com/api/cake-detail.php?slug=${encodeURIComponent(slug)}`,
+        "/api/cake-detail.php",
+        { query: { slug } },
       );
 
   if (!data.cake) {

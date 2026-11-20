@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 require_once __DIR__ . '/_db.php';
 require_once __DIR__ . '/_json.php';
+require_once __DIR__ . '/_cake-categories.php';
 
 try {
     $db = ct_db();
@@ -23,6 +24,7 @@ try {
             c.slug              AS cake_slug,
             c.title             AS cake_title,
             c.description       AS cake_description,
+            c.ct_summary        AS cake_summary,
             c.created_at        AS cake_created_at,
             c.cover_image_id    AS cake_cover_image_id,
 
@@ -67,6 +69,7 @@ try {
         'slug' => (string)$first['cake_slug'],
         'title' => (string)$first['cake_title'],
         'description' => $first['cake_description'] !== null ? (string)$first['cake_description'] : '',
+        'ct_summary' => (string)($first['cake_summary'] ?? ''),
         'created_at' => (string)$first['cake_created_at'],
         'cover_image_id' => (int)$first['cake_cover_image_id'],
         'baker' => [
@@ -95,30 +98,7 @@ try {
 
 
     // Collect categories (group + category) for this cake
-    $sqlCats = "
-  SELECT
-    g.slug AS group_slug,
-    c.slug AS category_slug,
-    c.name AS category_name
-  FROM cake_category cc
-  JOIN categories c
-    ON c.id = cc.category_id
-   AND c.active = 1
-  JOIN category_groups g
-    ON g.id = c.group_id
-   AND g.active = 1
-  WHERE cc.cake_id = ?
-  ORDER BY g.sort_order ASC, c.sort_order ASC, c.name ASC
-";
-
-    $catResult = $db->execute_query($sqlCats, [$cake['id']]);
-    $catRows = $catResult->fetch_all(MYSQLI_ASSOC);
-
-    $cake['categories'] = array_map(static fn(array $row) => [
-        'group' => (string)$row['group_slug'],   // 'occasion'
-        'slug'  => (string)$row['category_slug'], // 'birthday'
-        'name'  => (string)$row['category_name'] // 'Birthday'
-    ], $catRows);
+    $cake['categories'] = ct_cake_categories($db, $cake['id']);
 
 
 

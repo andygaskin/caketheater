@@ -3,6 +3,10 @@ import Aura from "@primeuix/themes/aura";
 export default defineNuxtConfig({
   compatibilityDate: "2025-07-15",
   devtools: { enabled: true },
+  nitro: {
+    // The static build ships the PHP endpoints. Apache uses its own credentials.
+    ignore: ["**/api/_db.php", "**/api/_summary-secrets.php"],
+  },
   modules: ["@nuxt/eslint", "@primevue/nuxt-module"],
   primevue: {
     options: {

@@ -19,13 +19,25 @@ const {
 
 // The reactive async-data key also fetches again when the slug changes.
 const notFound = computed(() => error.value?.statusCode === 404);
+const showSummaryAdmin = computed(
+  () => !import.meta.dev && route.hash === "#summary-admin",
+);
+const bakerDescription = computed(() => cake.value?.description?.trim() || "");
+const publicDescription = computed(
+  () => bakerDescription.value || cake.value?.summary?.trim(),
+);
+
+function showSavedSummary(savedSlug: string, summary: string) {
+  if (cake.value?.slug === savedSlug) {
+    cake.value = { ...cake.value, summary };
+  }
+}
 
 useSeoMeta({
-  title: () => cake.value
-    ? `${cake.value.title} — Cake Theater`
-    : "Cake — Cake Theater",
+  title: () =>
+    cake.value ? `${cake.value.title} — Cake Theater` : "Cake — Cake Theater",
 
-  description: () => cake.value?.description?.slice(0, 160),
+  description: () => publicDescription.value?.slice(0, 160),
 });
 
 //If I want to preload the first image
@@ -51,7 +63,9 @@ useSeoMeta({
             <h1>{{ cake.title }}</h1>
             <p>
               <strong>{{ cake.baker.displayName }}</strong>
-              <span v-if="cake.baker.country">&nbsp;({{ countryName(cake?.baker.country, "en") }})</span>
+              <span v-if="cake.baker.country"
+                >&nbsp;({{ countryName(cake?.baker.country, "en") }})</span
+              >
             </p>
           </div>
         </div>
@@ -65,7 +79,9 @@ useSeoMeta({
           <div v-else-if="error" role="alert">
             <template v-if="notFound">
               <h1>Cake not found</h1>
-              <p>This cake may have been removed, or the link may be incorrect.</p>
+              <p>
+                This cake may have been removed, or the link may be incorrect.
+              </p>
               <NuxtLink to="/">Browse cakes</NuxtLink>
             </template>
             <template v-else>
@@ -75,43 +91,63 @@ useSeoMeta({
           </div>
 
           <div v-else-if="cake">
-
-
             <ul class="tags">
-              <li v-for="category in cake.categories" :key="`${category.group}:${category.slug}`">
-
+              <li
+                v-for="category in cake.categories"
+                :key="`${category.group}:${category.slug}`"
+              >
                 <NuxtLink :to="`/categories/${category.slug}`">
-
                   {{ category.name }}
                 </NuxtLink>
-
               </li>
             </ul>
 
-            <section v-if="cake.images.length" class="cake_holder">
-              <div>
+            <section
+              v-if="cake.images.length || publicDescription || showSummaryAdmin"
+              :class="{ cake_holder: cake.images.length }"
+            >
+              <div v-if="cake.images.length">
                 <div v-for="img in cake.images" :key="img.id">
-                  <img class="cake_image" :src="`/cake_images/${img.filename}_medium.jpg`"
-                    :alt="img.description || cake.title" loading="lazy" />
+                  <img
+                    class="cake_image"
+                    :src="`/cake_images/${img.filename}_medium.jpg`"
+                    :alt="img.description || cake.title"
+                    loading="lazy"
+                  />
                 </div>
               </div>
               <div>
-                <div v-if="cake.description" class="body_text">
-                  {{ cake.description }}
+                <div v-if="publicDescription" class="body_text">
+                  <p v-if="!bakerDescription"><strong>Cake Theater's take</strong></p>
+                  {{ publicDescription }}
                   <hr />
                 </div>
+
+                <CakeSummaryAdmin
+                  v-if="showSummaryAdmin"
+                  :key="cake.slug"
+                  :slug="cake.slug"
+                  :has-description="!!bakerDescription"
+                  :has-image="!!cake.images.length"
+                  :has-summary="!!cake.summary.trim()"
+                  @saved="showSavedSummary"
+                />
 
                 <!-- comments-->
 
                 <section v-if="cake?.comments.length" class="comments">
                   <h2>Comments</h2>
 
-                  <article v-for="comment in cake.comments" :key="comment.id" class="comment">
-                    <p class="comment_body" style="font-style: italic;">
+                  <article
+                    v-for="comment in cake.comments"
+                    :key="comment.id"
+                    class="comment"
+                  >
+                    <p class="comment_body" style="font-style: italic">
                       {{ comment.body }}
                     </p>
 
-                    <p class="comment_meta" style="font-style: italic; ">
+                    <p class="comment_meta" style="font-style: italic">
                       <!-- <NuxtLink v-if="comment.author.slug" :to="`/bakers/${comment.author.slug}`"> -->
                       --{{ comment.author.displayName }}
                       <!-- </NuxtLink> -->
@@ -129,10 +165,6 @@ useSeoMeta({
                   <h2>Comments</h2>
                   <p>No comments yet.</p>
                 </section>
-
-
-
-
               </div>
             </section>
           </div>
@@ -189,12 +221,9 @@ useSeoMeta({
   align-items: center;
 
   animation: moveUp 1.3s ease-out forwards;
-
-
 }
 
 .title_container {
-
   position: sticky;
   top: 45px;
   container-type: scroll-state;
@@ -205,7 +234,6 @@ useSeoMeta({
   align-items: center;
   align-content: center;
   font-family: var(--primary-font);
-
 }
 
 .title {
@@ -233,7 +261,6 @@ useSeoMeta({
     padding-left: var(--gap_medium);
     border-bottom-left-radius: 10px;
     border-bottom-right-radius: 10px;
-
   }
 
   .title h1 {
@@ -247,10 +274,6 @@ h1 {
 
   transition: all 0.2s ease;
 }
-
-
-
-
 
 .lamplit-parchment {
   opacity: 1;
@@ -267,7 +290,6 @@ h1 {
   }
 }
 
-
 @keyframes moveUp {
   /* 0% {
    
@@ -275,13 +297,10 @@ h1 {
   } */
 
   100% {
-
     transform: translateY(-50px);
     /* Final position */
   }
 }
-
-
 
 @keyframes fadeInUp {
   0% {
@@ -321,8 +340,6 @@ h1 {
     order: 1;
   }
 }
-
-
 
 p {
   font-family: var(--primary-font);
