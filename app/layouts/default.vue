@@ -3,9 +3,7 @@ const route = useRoute();
 const atHomepage = computed(() => route.path === "/");
 </script>
 <template>
-  <div class="bg_container">
-    <div class="curtain"></div>
-    <div class="test"></div>
+  <div>
     <AppHeader :showIntro="atHomepage" />
 
     <main id="main-content" class="main" tabindex="-1">

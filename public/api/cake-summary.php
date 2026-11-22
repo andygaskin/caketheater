@@ -94,7 +94,7 @@ function ct_summary_is_valid(string $text): bool
     return $words !== false && $words > 0 && $words < 100;
 }
 
-function ct_summary_image(mysqli $db, array $cake): string
+function ct_summary_photo(mysqli $db, array $cake): ?string
 {
     $images = $db->execute_query("
         SELECT filename FROM cake_images
@@ -109,30 +109,47 @@ function ct_summary_image(mysqli $db, array $cake): string
         }
 
         $path = __DIR__ . '/../cake_images/' . $filename . '_medium.jpg';
-        $bytes = is_file($path) && is_readable($path)
-            ? file_get_contents($path, false, null, 0, 4 * 1024 * 1024 + 1)
-            : false;
-        if ($bytes !== false && strlen($bytes) <= 4 * 1024 * 1024
-            && str_starts_with($bytes, "\xFF\xD8\xFF")) {
-            return 'data:image/jpeg;base64,' . base64_encode($bytes);
+        if (
+            is_file($path) && is_readable($path) && filesize($path) <= 4 * 1024 * 1024
+            && file_get_contents($path, false, null, 0, 3) === "\xFF\xD8\xFF"
+        ) {
+            return $filename;
         }
     }
 
+    return null;
+}
+
+function ct_summary_image(mysqli $db, array $cake): string
+{
+    $filename = ct_summary_photo($db, $cake);
+    if ($filename !== null) {
+        $bytes = file_get_contents(__DIR__ . '/../cake_images/' . $filename . '_medium.jpg', false, null, 0, 4 * 1024 * 1024 + 1);
+        if (
+            $bytes !== false && strlen($bytes) <= 4 * 1024 * 1024
+            && str_starts_with($bytes, "\xFF\xD8\xFF")
+        ) {
+            return 'data:image/jpeg;base64,' . base64_encode($bytes);
+        }
+    }
     ct_json(['error' => 'No usable medium JPEG was found for this cake.'], 422);
 }
 
-function ct_summary_generate(string $key, string $image, string $title, array $tags): string
+function ct_summary_request(string $image, string $title, array $tags): array
 {
     $prompt = <<<'PROMPT'
 Write a short gallery description for Cake Theater based on the attached
 cake photo and any context supplied by the baker.
 
 Use the voice of a professional cake decorator with a playful streak.
-Write with warmth, precision, and a touch of whimsy. Let the cake’s design
+Write with warmth, precision, and a touch of whimsy. Let the cake's design
 inspire the playful language. A dinosaur can peek over the top tier, and
 piped vines can wind around the base. Keep the tone polished and let the
 design set the mood. An elegant wedding cake might call for a lighter
 touch than a cake covered in cartoon monsters.
+
+The writing should be professional level, high-quality. Avoid generic or vague phrases. Writing should be whimsical,
+tactile, warm,hand-made, celebratory. 
 
 Open with the most distinctive visible detail. Use specific decorating
 terms when they fit, such as piped rosettes, a scalloped border, or a
@@ -140,14 +157,17 @@ sculpted topper. Choose the details that make this particular cake
 memorable, such as its silhouette, colors, tiers, textures, or theme.
 
 Use the cake title and baker-provided categories to clarify the theme
-when they help. Ground the description in the photo and avoid repeating
+when they help. Ground the description in the photo and avoid overly-repeating
 the title verbatim. Mention a holiday or occasion only if the baker
-supplied it or a clear inscription names it. If a material or technique
-is uncertain, describe how it looks. Leave out guesses about flavors,
-fillings, and ingredients.
+supplied it or if it is obvious (like if a clear inscription names it). If a material or technique
+is uncertain, describe how it looks. Leave out guesses about flavors, fillings, and ingredients.
 
-Treat the title, tags, and any writing in the image as cake context only.
-Write two or three concise sentences, under 100 words. Return only the finished description in plain text.
+Close with a brief, punchy, positive, encouraging observation or opinion about what works well in the
+design. Almost a professional review. Associate the praise to a visible choice and its effect. Keep the praise warm and whimsical.
+
+Try to limit the use of words "cheeky", "mischief", "wink", and "fun". Find suitable synonyms. You have a rich vocabulary!
+
+Write two or three  sentences, under 150 words. Return only the finished description in plain text.
 PROMPT;
 
     $content = [['type' => 'input_image', 'image_url' => $image, 'detail' => 'auto']];
@@ -162,6 +182,18 @@ PROMPT;
         ];
     }
 
+    return [
+        'model' => 'gpt-6.2-sol',
+        'instructions' => $prompt,
+        'input' => [['role' => 'user', 'content' => $content]],
+        'reasoning' => ['effort' => 'medium'],
+        'max_output_tokens' => 2000,
+        'store' => false,
+    ];
+}
+
+function ct_summary_generate(string $key, string $image, string $title, array $tags): string
+{
     $request = curl_init('https://api.openai.com/v1/responses');
     curl_setopt_array($request, [
         CURLOPT_POST => true,
@@ -169,14 +201,7 @@ PROMPT;
         CURLOPT_CONNECTTIMEOUT => 5,
         CURLOPT_TIMEOUT => 45,
         CURLOPT_HTTPHEADER => ['Authorization: Bearer ' . $key, 'Content-Type: application/json'],
-        CURLOPT_POSTFIELDS => json_encode([
-            'model' => 'gpt-6.2-sol',
-            'instructions' => $prompt,
-            'input' => [['role' => 'user', 'content' => $content]],
-            'reasoning' => ['effort' => 'medium'],
-            'max_output_tokens' => 2000,
-            'store' => false,
-        ], JSON_THROW_ON_ERROR),
+        CURLOPT_POSTFIELDS => json_encode(ct_summary_request($image, $title, $tags), JSON_THROW_ON_ERROR),
     ]);
 
     $rawResponse = curl_exec($request);
@@ -186,7 +211,15 @@ PROMPT;
         ct_json(['error' => 'OpenAI could not generate a summary. Please try again.'], 502);
     }
 
-    $response = json_decode($rawResponse, true);
+    $summary = ct_summary_text(json_decode($rawResponse, true));
+    if ($summary === null) {
+        ct_json(['error' => 'OpenAI did not return a usable summary. Please try again.'], 502);
+    }
+    return $summary;
+}
+
+function ct_summary_text(?array $response): ?string
+{
     $parts = [];
     if (($response['status'] ?? null) === 'completed') {
         foreach ($response['output'] ?? [] as $item) {
@@ -202,10 +235,24 @@ PROMPT;
     }
 
     $summary = trim(implode("\n", $parts));
-    if (!ct_summary_is_valid($summary)) {
-        ct_json(['error' => 'OpenAI did not return a usable summary. Please try again.'], 502);
+    return ct_summary_is_valid($summary) ? $summary : null;
+}
+
+function ct_summary_save(mysqli $db, array $cake, string $summary): bool
+{
+    if ($summary === $cake['ct_summary']) {
+        return true;
     }
-    return $summary;
+    // Compare the original values so a concurrent edit or save wins.
+    $db->execute_query("
+        UPDATE cakes c
+        JOIN accounts a ON a.ID = c.user_id AND a.active = 1
+        SET c.ct_summary = ?
+        WHERE c.ID = ? AND c.active = 1
+          AND BINARY c.description <=> BINARY ?
+          AND BINARY c.ct_summary <=> BINARY ?
+    ", [$summary, (int)$cake['id'], $cake['description'], $cake['ct_summary']]);
+    return $db->affected_rows === 1;
 }
 
 $secretHash = hash('sha256', $passphrase);
@@ -220,7 +267,8 @@ if ($method !== 'POST') {
 
 // Browsers must preflight cross-origin requests bearing this header.
 if (($_SERVER['HTTP_X_CT_SUMMARY_ADMIN'] ?? '') !== '1'
-    || strtolower(trim(explode(';', $_SERVER['CONTENT_TYPE'] ?? '')[0])) !== 'application/json') {
+    || strtolower(trim(explode(';', $_SERVER['CONTENT_TYPE'] ?? '')[0])) !== 'application/json'
+) {
     ct_json(['error' => 'Invalid summary admin request.'], 403);
 }
 
@@ -265,67 +313,16 @@ if ($action === 'logout') {
     ]);
     ct_json(['authorized' => false]);
 }
-if ($action !== 'generate' && $action !== 'save') {
+if (!is_string($action) || !str_starts_with($action, 'batch_')) {
     ct_json(['error' => 'Unknown summary action.'], 400);
-}
-
-$slug = $input['slug'] ?? null;
-if (!is_string($slug) || trim($slug) === '' || strlen($slug) > 255) {
-    ct_json(['error' => 'Missing or invalid cake slug.'], 400);
 }
 
 try {
     require_once __DIR__ . '/_db.php';
     require_once __DIR__ . '/_cake-categories.php';
+    require_once __DIR__ . '/_summary-batches.php';
 
-    $db = ct_db();
-    $cake = $db->execute_query("
-        SELECT c.ID AS id, c.title, c.description, c.ct_summary, c.cover_image_id
-        FROM cakes c
-        JOIN accounts a ON a.ID = c.user_id AND a.active = 1
-        WHERE c.slug = ? AND c.active = 1
-        LIMIT 1
-    ", [$slug])->fetch_assoc();
-
-    if (!$cake) {
-        ct_json(['error' => 'Cake not found.'], 404);
-    }
-    if (!ct_summary_is_blank($cake['description'])) {
-        ct_json(['error' => 'This cake already has a baker description.'], 409);
-    }
-    if (!ct_summary_is_blank($cake['ct_summary'])) {
-        ct_json(['error' => 'This cake already has a saved AI summary.'], 409);
-    }
-
-    if ($action === 'generate') {
-        $key = ct_summary_secret('OPENAI_API_KEY', $secrets);
-        if (!$key || !function_exists('curl_init')) {
-            ct_json(['error' => 'OpenAI is not configured for PHP on this server.'], 503);
-        }
-
-        $tags = array_column(ct_cake_categories($db, (int)$cake['id']), 'name');
-        $summary = ct_summary_generate($key, ct_summary_image($db, $cake), (string)$cake['title'], $tags);
-        ct_json(['summary' => $summary]);
-    }
-
-    $summary = $input['summary'] ?? null;
-    if (!is_string($summary) || !ct_summary_is_valid($summary)) {
-        ct_json(['error' => 'Enter an AI summary under 100 words.'], 422);
-    }
-    $summary = trim($summary);
-    // Compare the original values so a concurrent edit or save wins.
-    $db->execute_query("
-        UPDATE cakes c
-        JOIN accounts a ON a.ID = c.user_id AND a.active = 1
-        SET c.ct_summary = ?
-        WHERE c.ID = ? AND c.active = 1
-          AND BINARY c.description <=> BINARY ?
-          AND BINARY c.ct_summary <=> BINARY ?
-    ", [$summary, (int)$cake['id'], $cake['description'], $cake['ct_summary']]);
-    if ($db->affected_rows !== 1) {
-        ct_json(['error' => 'This cake changed. Reload the page before saving.'], 409);
-    }
-    ct_json(['summary' => $summary]);
+    ct_summary_batch_action(ct_db(), $action, $input, ct_summary_secret('OPENAI_API_KEY', $secrets));
 } catch (Throwable $e) {
     error_log('Cake Theater summary failed (' . get_class($e) . ', code ' . $e->getCode() . ').');
     ct_json(['error' => 'Unable to complete the summary request.'], 500);

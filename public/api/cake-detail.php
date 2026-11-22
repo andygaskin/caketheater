@@ -121,7 +121,7 @@ try {
   WHERE cm.cake_id = ?
     AND cm.active = ?
     AND cm.section_id = ?
-  ORDER BY cm.created_at DESC
+  ORDER BY cm.created_at ASC, cm.ID ASC
 ";
 
     $commentResult = $db->execute_query($sqlComments, [

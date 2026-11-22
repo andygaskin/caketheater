@@ -1,8 +1,5 @@
 <template>
-  <div class="bg_container">
-    <div class="curtain"></div>
-    <div class="test"></div>
-
+  <div>
     <AppHeader intro="true" />
 
     <main id="main-content" class="main" tabindex="-1">

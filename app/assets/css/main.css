@@ -26,7 +26,9 @@ dd {
   opacity: 0;
 }
 body {
-  background-color: #070611;
+  background: #070611 url("@/assets/images/bg7.webp") no-repeat center top;
+  /* background-size: 97vw; */
+  background-size: cover;
 }
 
 .skip-link {
@@ -60,54 +62,6 @@ body {
   justify-content: center;
 }
 
-.bg_container {
-  /* min-height: 100vh;
-  height: 100%; */
-  display: grid;
-  grid-template-areas: "stack";
-  /* z-index: 0; */
-  /* --parallax-speed: -100; */
-  /* background-color: #070611; */
-}
-
-.bg_container .test,
-.bg_container .curtain {
-  grid-area: stack;
-  animation: parallax linear;
-  animation-timeline: scroll();
-}
-
-.curtain {
-  background: url(@/assets/images/curtain_top.webp);
-  background-color: #000000;
-  background-repeat: repeat-x;
-  background-position: top;
-  grid-area: stack;
-  --parallax-speed: -0.95;
-  z-index: 0;
-  position: absolute;
-  top: 1000px;
-  width: 100%;
-  font-size: 2rem;
-  height: 100vh;
-  opacity: 0.7;
-  box-shadow: -5px -5px 5px rgba(0, 0, 0, 0.5);
-}
-.test {
-  background: url(@/assets/images/bg6.webp);
-  background-color: #070611;
-  background-repeat: no-repeat;
-  background-position: center top;
-  grid-area: stack;
-  --parallax-speed: 0.25; /*higher number increases parallax effect*/
-  z-index: -1;
-  position: absolute;
-  width: 100%;
-  font-size: 2rem;
-  height: 100vh;
-  min-height: 1200px;
-}
-
 /*Primevue overrides*/
 .p-selectbutton {
   font-family: "Funnel Sans";
@@ -119,12 +73,6 @@ body {
     background: rgba(128, 0, 128, 0.452);
     color: white;
     border: none;
-  }
-}
-
-@keyframes parallax {
-  to {
-    transform: translateY(calc(var(--parallax-speed) * 200px));
   }
 }
 

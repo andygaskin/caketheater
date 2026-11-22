@@ -82,12 +82,17 @@ detail pages fetch data in the browser from the live PHP API; `npm run dev`
 continues to use the local mocks and does not require PHP/MySQL.
 
 Merge the rules in `deploy/apache-routes.conf` into the document-root `.htaccess`
-after any HTTPS/hostname redirects. Keep this order: the `/cakes` redirect and CSR
-fallbacks must run before the existing-directory check. This also prevents stale
-prerendered directories from overriding the CSR routes.
+for both hostnames. Place the `www` rule before any HTTPS redirect in the same
+ruleset so `http://www.caketheater.com/` can reach the HTTPS bare domain in one
+step. Run the `/cakes` redirect and CSR fallbacks before the existing-directory
+check to keep stale prerendered directories from overriding the CSR routes.
 
 ```apache
 RewriteEngine On
+RewriteCond %{HTTP_HOST} ^www\.caketheater\.com\.?(:[0-9]+)?$ [NC]
+RewriteCond %{THE_REQUEST} \s(/[^?\s]*)
+RewriteRule ^ https://caketheater.com%1 [R=301,L,NE]
+
 RewriteRule ^cakes/?$ / [R=302,L]
 RewriteRule ^cake/([^/]+)/?$ /cakes/$1/ [R=301,L]
 
@@ -95,6 +100,7 @@ RewriteRule ^cake/([^/]+)/?$ /cakes/$1/ [R=301,L]
 RewriteRule ^cakes/[^/]+/?$ /200.html [L]
 # Category listings, including Latest and numbered pages.
 RewriteRule ^categories/[^/]+(?:/latest)?(?:/page/[0-9]+)?/?$ /200.html [L]
+RewriteRule ^admin/summaries/?$ /200.html [L]
 
 RewriteCond %{REQUEST_FILENAME} -f [OR]
 RewriteCond %{REQUEST_FILENAME} -d
@@ -128,3 +134,53 @@ After deployment, check a direct cake URL, refresh it, navigate from the
 homepage, and try an unknown slug. Also check that an API failure shows a retry
 button. Cake-specific metadata updates in the browser; social previews may not
 include it, and missing cakes display an in-app error rather than an HTTP 404.
+
+## AI summary admin on the live site
+
+The live PHP backend reads the photos and categories already on the server.
+Nuxt development still uses mock cake details.
+
+1. Verify that the live `cakes.ct_summary` column can hold a gallery description.
+   Deploy `public/api/cake-detail.php`, `public/api/_cake-categories.php`, and
+   `public/api/cake-summary.php` together with a fresh `npm run generate` build.
+   Keep the server's existing `api/_db.php` and `cake_images` directory.
+   The generated build excludes the local `api/_db.php` and
+   `api/_summary-secrets.php`.
+2. On the live server, create `api/_summary-secrets.php` next to `api/_db.php`.
+   Git ignores the corresponding local file at `public/api/_summary-secrets.php`.
+   Use this format without a closing PHP tag.
+
+   ```php
+   <?php
+   return [
+       'OPENAI_API_KEY' => 'your-openai-api-key',
+       'CT_SUMMARY_ADMIN_SECRET' => 'your-random-admin-passphrase',
+   ];
+   ```
+
+   PHP also accepts the earlier `caketheater-summary-secrets.php` location
+   above the web root if `api/_summary-secrets.php` is absent. Environment
+   variables override file values when set. PHP needs cURL and writable
+   session storage, and the site needs HTTPS. Leaving the admin passphrase
+   unset disables the admin endpoint.
+
+## Batch summary admin
+
+1. Run `deploy/summary-batches.sql` once against the live Cake Theater database.
+   It creates two tables for batch progress and cake results. Published summaries
+   are still written to `cakes.ct_summary`.
+2. Deploy a new Nuxt build and the updated `api/cake-summary.php` and
+   `api/_summary-batches.php`. Add the `/admin/summaries` rule from
+   `deploy/apache-routes.conf` to the document-root `.htaccess`.
+3. Open `https://caketheater.com/admin/summaries`, sign in, and start with up to
+   20 cakes. The admin session lasts up to one hour. The page can submit up to
+   100 cakes per batch. OpenAI receives the summary prompt, titles, tags, and
+   publicly hosted medium JPEGs. Only one batch runs at a time.
+4. Check the results on the admin page. OpenAI continues processing after you
+   leave. The page checks for results while open or when you return, and
+   **Refresh results** checks immediately. The importer publishes only eligible
+   successes and leaves existing baker descriptions and saved summaries intact.
+   Use **Edit** or **Regenerate** on saved results and **Retry generation** for
+   eligible failures.
+5. Open a cake page in a signed-out window to verify that its saved summary
+   appears under **Cake Theater’s take** when the baker description is blank.

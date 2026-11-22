@@ -82,6 +82,7 @@ export default defineNuxtConfig({
     "/contact": { prerender: true },
     // Apache serves /200.html for these URLs; the browser fetches the data.
     "/cakes/**": { ssr: false, prerender: false },
+    "/admin/summaries": { ssr: false, prerender: false },
 
     //SWR caching  ("Stale-While-Revalidate", show  cached version for x time until revalidating and serving fresh version)
     // "/cakes/**": { swr: 60 * 5 }, //5 minutes
@@ -91,7 +92,6 @@ export default defineNuxtConfig({
     // "/cakes/**": { prerender: false },
 
     // CSR ("Client Side Rendering")
-    // "/admin/**": { ssr: false },
     // "/baker/**": { ssr: false },
   },
 });

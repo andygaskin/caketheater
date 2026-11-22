@@ -8,6 +8,7 @@ const { data, pending, error } = await useAsyncData("featured", fetchFeatured);
 
 useHead({
   title: "Cake Theater - Share your designs. Spark fresh ideas.",
+  link: [{ rel: "canonical", href: "https://caketheater.com/" }],
   meta: [
     {
       name: "description",

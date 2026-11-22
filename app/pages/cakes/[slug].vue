@@ -19,19 +19,10 @@ const {
 
 // The reactive async-data key also fetches again when the slug changes.
 const notFound = computed(() => error.value?.statusCode === 404);
-const showSummaryAdmin = computed(
-  () => !import.meta.dev && route.hash === "#summary-admin",
-);
 const bakerDescription = computed(() => cake.value?.description?.trim() || "");
 const publicDescription = computed(
   () => bakerDescription.value || cake.value?.summary?.trim(),
 );
-
-function showSavedSummary(savedSlug: string, summary: string) {
-  if (cake.value?.slug === savedSlug) {
-    cake.value = { ...cake.value, summary };
-  }
-}
 
 useSeoMeta({
   title: () =>
@@ -103,7 +94,7 @@ useSeoMeta({
             </ul>
 
             <section
-              v-if="cake.images.length || publicDescription || showSummaryAdmin"
+              v-if="cake.images.length || publicDescription"
               :class="{ cake_holder: cake.images.length }"
             >
               <div v-if="cake.images.length">
@@ -123,47 +114,20 @@ useSeoMeta({
                   <hr />
                 </div>
 
-                <CakeSummaryAdmin
-                  v-if="showSummaryAdmin"
-                  :key="cake.slug"
-                  :slug="cake.slug"
-                  :has-description="!!bakerDescription"
-                  :has-image="!!cake.images.length"
-                  :has-summary="!!cake.summary.trim()"
-                  @saved="showSavedSummary"
-                />
+                <section class="comments" aria-labelledby="comments-heading">
+                  <h2 id="comments-heading">Comments</h2>
 
-                <!-- comments-->
-
-                <section v-if="cake?.comments.length" class="comments">
-                  <h2>Comments</h2>
-
-                  <article
-                    v-for="comment in cake.comments"
-                    :key="comment.id"
-                    class="comment"
-                  >
-                    <p class="comment_body" style="font-style: italic">
-                      {{ comment.body }}
-                    </p>
-
-                    <p class="comment_meta" style="font-style: italic">
-                      <!-- <NuxtLink v-if="comment.author.slug" :to="`/bakers/${comment.author.slug}`"> -->
-                      --{{ comment.author.displayName }}
-                      <!-- </NuxtLink> -->
-
-                      <!-- <span v-else>
-                          {{ comment.author.displayName }}
-                        </span> -->
-
-                      <!-- <span> · {{ comment.createdAt }}</span> -->
-                    </p>
-                  </article>
-                </section>
-
-                <section v-else class="comments">
-                  <h2>Comments</h2>
-                  <p>No comments yet.</p>
+                  <div v-if="cake.comments.length" class="comment_list">
+                    <article
+                      v-for="comment in cake.comments"
+                      :key="comment.id"
+                      class="comment"
+                    >
+                      <p class="comment_author">{{ comment.author.displayName }}</p>
+                      <p class="comment_body">{{ comment.body }}</p>
+                    </article>
+                  </div>
+                  <p v-else>No comments yet.</p>
                 </section>
               </div>
             </section>
@@ -174,6 +138,41 @@ useSeoMeta({
   </div>
 </template>
 <style scoped>
+.comments {
+  margin-block-start: var(--gap_medium);
+}
+
+.comments h2 {
+  margin: 0 0 0.75rem;
+}
+
+.comment_list {
+  display: grid;
+  gap: 0.625rem;
+}
+
+.comment {
+  padding: 0.75rem 1rem;
+  border: 1px solid #dfcbbb;
+  border-radius: 10px;
+  background: #fff8ef;
+  color: #30221e;
+  overflow-wrap: anywhere;
+}
+
+.comment_author {
+  margin: 0 0 0.25rem;
+  color: #654038;
+  font-size: 0.875rem;
+  font-weight: 700;
+}
+
+.comment_body {
+  margin: 0;
+  line-height: 1.5;
+  white-space: pre-line;
+}
+
 .tags {
   list-style: none;
   padding: 0;
