@@ -5,6 +5,7 @@
 import { fetchFeatured } from "~/services/featured";
 
 const { data, pending, error } = await useAsyncData("featured", fetchFeatured);
+const featuredCakes = computed(() => data.value?.slice(0, 4) ?? []);
 
 useHead({
   title: "Cake Theater - Share your designs. Spark fresh ideas.",
@@ -29,111 +30,82 @@ useHead({
       <pre style="white-space: pre-wrap">{{ error }}</pre>
     </div>
 
-    <!-- Success -->
-
-    <div v-else>
-      <!-- <h2>Featured Cakes</h2> -->
-      <div class="main_card_holder">
-        <NuxtLink
-          v-for="cake in data"
-          :key="cake.slug"
-          :to="`/cakes/${cake.slug}`"
-          class="block_holder"
-        >
-          <div class="the_image">
-            <img
-              :src="`/cake_images/${cake.cover_filename}.jpg`"
-              :alt="cake.title"
-            />
-          </div>
-          <div class="project_title">
-            <strong>{{ cake.title }}</strong
-            ><br />
-            <!-- <span>by {{ cake.baker }}</span> -->
-          </div>
-        </NuxtLink>
-      </div>
-    </div>
+    <section
+      v-else-if="featuredCakes.length"
+      class="featured_grid"
+      aria-label="Featured cakes"
+    >
+      <CakeMatCard
+        v-for="cake in featuredCakes"
+        :key="cake.slug"
+        :slug="cake.slug"
+        :title="cake.title"
+        :cover-filename="cake.cover_filename"
+        class="featured_card"
+      >
+        <span class="featured_rope" aria-hidden="true"></span>
+      </CakeMatCard>
+    </section>
   </div>
 </template>
+
 <style scoped>
-.main_card_holder {
+.featured_grid {
+  --rope-drop: clamp(1rem, 3vw, 2.75rem);
   display: grid;
-  gap: 25px;
-  grid-template-columns: 1fr 1fr 1fr;
-  margin: 0 auto;
-  /* padding-top: 50px; */
-  row-gap: var(--gap_large);
-  transition: all 0.5s;
-  /* width: 90%; */
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: clamp(0.75rem, 2vw, 1.75rem);
+  max-width: 76rem;
+  margin-inline: auto;
+  padding-block-start: var(--rope-drop);
 
-  @media (width<1000px) {
-    grid-template-columns: 1fr 1fr;
+  @media (width < 960px) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    max-width: 42rem;
   }
 
-  @media (width<650px) {
-    grid-template-columns: 1fr;
-  }
-}
-
-.block_holder {
-  content-visibility: auto;
-  cursor: pointer;
-  align-items: center;
-  background-color: #ffffff70;
-  border: 1px solid transparent;
-  border-radius: 30px;
-  corner-shape: squircle;
-  color: var(--primary-color);
-  display: flex;
-  flex-flow: column;
-  height: 240px;
-  overflow: hidden;
-  text-decoration: none;
-  transition: all 0.5s;
-
-  &:hover,
-  &:focus-visible {
-    border: 1px solid rgb(161, 104, 161);
-    color: #000;
-    box-shadow:
-      0.6px 1.1px 3.9px rgb(0 0 0 / 5%),
-      5px 9px 31px rgb(0 0 0 / 11%);
-    text-decoration: underline;
-
-    .project_title {
-      text-decoration: underline;
-    }
+  @media (width < 520px) {
+    grid-template-columns: minmax(0, 1fr);
+    max-width: 20rem;
   }
 }
 
-.the_image {
-  width: 100%;
-  /* background-size: cover;
-  background-repeat: no-repeat;
-  background-position: top; */
-  height: 100%;
+.featured_card {
+  --card-stagger: 0px;
+  margin-block-start: var(--card-stagger);
+}
 
-  & img {
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-    object-position: 50% 15%;
+@media (width >= 960px) {
+  .featured_card:nth-child(even) {
+    --card-stagger: clamp(3rem, 7vw, 5rem);
   }
 }
 
-.project_title {
-  font-family: var(--primary-font);
-  font-size: 1.1rem;
-  text-align: center;
-  color: var(--primary-color);
-  padding: 5px;
-  padding-top: 7px;
-  text-decoration: none;
+.featured_rope {
   position: absolute;
-  /* z-index: 11; */
-  bottom: 0;
-  width: 100%;
-  background: #fff;
+  inset: calc(
+      -1 *
+        (var(--rope-drop) + var(--card-stagger) + var(--gap_large) + 0.625rem)
+    )
+    auto 93% 50%;
+  pointer-events: none;
+  width: clamp(0.625rem, 6%, 1.125rem);
+  transform: translateX(-50%);
+  background: url("@/assets/images/rope.webp") center / 100% 100% no-repeat;
+  filter: drop-shadow(1px 9px 11px rgb(0 0 0 / 50%));
 }
+
+/* Only cards in the first row can hang directly from the plank. */
+@media (width < 960px) {
+  .featured_card:nth-child(n + 3) .featured_rope {
+    display: none;
+  }
+}
+
+@media (width < 520px) {
+  .featured_card:nth-child(n + 2) .featured_rope {
+    display: none;
+  }
+}
+
 </style>

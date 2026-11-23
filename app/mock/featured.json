@@ -22,35 +22,5 @@
     "title": "Fantasy Pumpkin",
     "baker": "MammaDucky",
     "cover_filename": "c5404a9dd7fc7f411fc7842fd37858d6"
-  },
-  {
-    "slug": "stabby-glass-cupcakes",
-    "title": "Stabby Glass Cupcakes",
-    "baker": "kyten",
-    "cover_filename": "5fbbdba359d8fb3b50f87a27f3673400"
-  },
-  {
-    "slug": "candy-corn-cake",
-    "title": "Candy Corn Cake",
-    "baker": "birdonacake",
-    "cover_filename": "2e592ec4eafeedcf4acbf7159ce23f0a"
-  },
-  {
-    "slug": "green-stripe-wonky-cake",
-    "title": "Green stripe Wonky Cake",
-    "baker": "regancakes",
-    "cover_filename": "b6cfbc66c88a12f06ca836f7b643582b"
-  },
-  {
-    "slug": "green-eggs-and-ham",
-    "title": "Green Eggs and Ham",
-    "baker": "Sundee",
-    "cover_filename": "973175424f6a70a0be38e157ead373ea"
-  },
-  {
-    "slug": "st-patricks-day",
-    "title": "St. Patricks Day",
-    "baker": "YRivera",
-    "cover_filename": "48f1c49efc6fc0a35b717e0c5cd15ebb"
   }
 ]
