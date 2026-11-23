@@ -74,11 +74,11 @@ bun run preview
 
 Check out the [deployment documentation](https://nuxt.com/docs/getting-started/deployment) for more information.
 
-## Static deployment with client-rendered categories and cake details
+## Static deployment with client-rendered categories, cake details, and profiles
 
 Run `npm run generate` and deploy the contents of `.output/public`, including
 `200.html`. The homepage and contact page are prerendered. Category listings and cake
-detail pages fetch data in the browser from the live PHP API; `npm run dev`
+detail and baker profile pages fetch data in the browser from the live PHP API; `npm run dev`
 continues to use the local mocks and does not require PHP/MySQL.
 
 Merge the rules in `deploy/apache-routes.conf` into the document-root `.htaccess`
@@ -98,6 +98,8 @@ RewriteRule ^cake/([^/]+)/?$ /cakes/$1/ [R=301,L]
 
 # Let Nuxt handle cake detail URLs, including direct visits and refreshes.
 RewriteRule ^cakes/[^/]+/?$ /200.html [L]
+RewriteRule ^directory/?$ /200.html [L]
+RewriteRule ^profile/[^/]+/?$ /200.html [L]
 # Category listings, including Latest and numbered pages.
 RewriteRule ^categories/[^/]+(?:/latest)?(?:/page/[0-9]+)?/?$ /200.html [L]
 RewriteRule ^admin/summaries/?$ /200.html [L]
@@ -134,6 +136,17 @@ After deployment, check a direct cake URL, refresh it, navigate from the
 homepage, and try an unknown slug. Also check that an API failure shows a retry
 button. Cake-specific metadata updates in the browser; social previews may not
 include it, and missing cakes display an in-app error rather than an HTTP 404.
+
+Deploy `public/api/baker-profile.php` and the updated `public/api/cake-detail.php`
+with the frontend and the `/profile` rewrite. Profile URLs use `accounts.username`.
+Check a baker link from a cake page, refresh the profile directly, and try an
+unknown username. The local profile fixture is available at `/profile/MammaDucky`.
+
+Deploy `public/api/baker-directory.php` with the frontend and the `/directory`
+rewrite. Check the Baker Directory menu link, a direct visit to `/directory`,
+and a baker link to their profile. The directory lists active accounts with a
+business name and at least one active cake. Accounts with `account_type = 1`
+are marked Premium.
 
 ## AI summary admin on the live site
 

@@ -30,6 +30,7 @@ try {
 
             a.display_name      AS baker_display_name,
             a.country           AS baker_country,
+            a.username          AS baker_username,
 
             ci.ID               AS image_id,
             ci.filename         AS image_filename,
@@ -75,6 +76,7 @@ try {
         'baker' => [
             'display_name' => (string)$first['baker_display_name'],
             'country' => (string)$first['baker_country'],
+            'username' => (string)$first['baker_username'],
         ],
         'images' => [],
         'categories' => [],

@@ -6,7 +6,12 @@
     "description": "This was a fun one to do! Customer was having an October birthday and wanted a pumpkin cake that wasn't like every other pumpkin cake! White almond cake with chocolate almond icing!",
     "created_at": "2011-10-18 15:01:38",
     "cover_image_id": 853,
-    "baker": { "display_name": "MammaDucky", "country": "US" },
+    "baker": {
+      "display_name": "MammaDucky",
+      "country": "US",
+      "username": "MammaDucky",
+      "organization": "MammaDucky Cakes"
+    },
     "images": [
       {
         "id": 853,

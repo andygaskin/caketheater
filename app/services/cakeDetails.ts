@@ -12,6 +12,7 @@ export type CakeDetailApiResponse = {
     baker: {
       display_name: string;
       country: string;
+      username?: string;
     };
     images: {
       id: number;
@@ -49,6 +50,7 @@ export type CakeDetail = {
   baker: {
     displayName: string;
     country: string;
+    username?: string;
   };
   images: {
     id: number;
@@ -87,6 +89,7 @@ function normalizeCake(
     baker: {
       displayName: apiCake.baker.display_name,
       country: apiCake.baker.country,
+      username: apiCake.baker.username,
     },
     images: apiCake.images.map((img) => ({
       id: img.id,

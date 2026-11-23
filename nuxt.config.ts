@@ -74,7 +74,7 @@ export default defineNuxtConfig({
       }
     },
   },
-  // Static pages plus browser-rendered categories and cake details.
+  // Static pages plus browser-rendered listings and details.
   routeRules: {
     // SSG ("Static Site Generation" / prerender)
     "/": { prerender: true },
@@ -82,6 +82,8 @@ export default defineNuxtConfig({
     "/contact": { prerender: true },
     // Apache serves /200.html for these URLs; the browser fetches the data.
     "/cakes/**": { ssr: false, prerender: false },
+    "/directory": { ssr: false, prerender: false },
+    "/profile/**": { ssr: false, prerender: false },
     "/admin/summaries": { ssr: false, prerender: false },
 
     //SWR caching  ("Stale-While-Revalidate", show  cached version for x time until revalidating and serving fresh version)

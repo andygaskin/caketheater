@@ -10,9 +10,13 @@ const bulb_clicks = ref<number[]>([]);
 const comingSoonVisible = ref(false);
 const comingSoonTitle = ref("");
 
-const showComingSoon = (title: string) => {
+const closeMenuPopovers = () => {
   closePopover("menu_dropdown");
   closePopover("menu_dropdown_tiers");
+};
+
+const showComingSoon = (title: string) => {
+  closeMenuPopovers();
   comingSoonTitle.value = title;
   comingSoonVisible.value = true;
 };
@@ -74,14 +78,13 @@ const closePopover = (whichPopover: string) => {
         /></NuxtLink>
 
         <div class="menu_group">
-          <button
-            type="button"
+          <NuxtLink
+            to="/directory"
             class="menu_item"
-            aria-haspopup="dialog"
-            @click="showComingSoon('Baker Directory')"
+            @click="closeMenuPopovers"
           >
             Baker Directory
-          </button>
+          </NuxtLink>
           <button
             type="button"
             class="menu_item"
@@ -368,6 +371,7 @@ const closePopover = (whichPopover: string) => {
   cursor: pointer;
   font-family: var(--primary-font);
   font-size: 1.4rem;
+  text-decoration: none;
   text-shadow: 1px 1px 1px rgba(0, 0, 0, 0.418);
   display: flex;
   align-items: center;

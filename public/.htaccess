@@ -1,0 +1,33 @@
+RewriteEngine On
+
+# Send www requests to the HTTPS bare domain, preserving the path and query.
+RewriteCond %{HTTP_HOST} ^www\.caketheater\.com\.?(:[0-9]+)?$ [NC]
+RewriteCond %{THE_REQUEST} \s(/[^?\s]*)
+RewriteRule ^ https://caketheater.com%1 [R=301,L,NE]
+
+# Temporary redirect until the cake index is ready (before directory checks).
+RewriteRule ^cakes/?$ / [R=302,L]
+
+# Legacy cake URLs.
+RewriteRule ^cake/([^/]+)/?$ /cakes/$1/ [R=301,L]
+
+# CSR routes must win over leftover prerendered directories.
+RewriteRule ^cakes/[^/]+/?$ /200.html [L]
+RewriteRule ^directory/?$ /200.html [L]
+RewriteRule ^profile/[^/]+/?$ /200.html [L]
+RewriteRule ^categories/[^/]+(?:/latest)?(?:/page/[0-9]+)?/?$ /200.html [L]
+RewriteRule ^admin/summaries/?$ /200.html [L]
+
+# Serve other real files/directories, including assets and PHP, normally.
+RewriteCond %{REQUEST_FILENAME} -f [OR]
+RewriteCond %{REQUEST_FILENAME} -d
+RewriteRule ^ - [L]
+
+# Gzip text-based responses when the client supports it.
+<IfModule mod_deflate.c>
+    <IfModule mod_filter.c>
+        AddOutputFilterByType DEFLATE text/html text/plain text/css
+        AddOutputFilterByType DEFLATE text/javascript application/javascript application/x-javascript
+        AddOutputFilterByType DEFLATE application/json text/xml application/xml image/svg+xml
+    </IfModule>
+</IfModule>

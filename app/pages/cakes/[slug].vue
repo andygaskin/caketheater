@@ -53,7 +53,14 @@ useSeoMeta({
           <div v-if="cake && !pending && !error">
             <h1>{{ cake.title }}</h1>
             <p>
-              <strong>{{ cake.baker.displayName }}</strong>
+              <NuxtLink
+                v-if="cake.baker.username"
+                class="baker_link"
+                :to="{ name: 'profile-username', params: { username: cake.baker.username } }"
+              >
+                <strong>{{ cake.baker.displayName || cake.baker.username }}</strong>
+              </NuxtLink>
+              <strong v-else>{{ cake.baker.displayName }}</strong>
               <span v-if="cake.baker.country"
                 >&nbsp;({{ countryName(cake?.baker.country, "en") }})</span
               >
@@ -138,6 +145,10 @@ useSeoMeta({
   </div>
 </template>
 <style scoped>
+.baker_link {
+  color: inherit;
+}
+
 .comments {
   margin-block-start: var(--gap_medium);
 }
