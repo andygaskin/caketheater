@@ -125,13 +125,31 @@ const closePopover = (whichPopover: string) => {
       >
         <ul>
           <li>
-            <NuxtLink to="/"> Leaderboard </NuxtLink>
+            <button
+              type="button"
+              aria-haspopup="dialog"
+              @click="showComingSoon('Leaderboard')"
+            >
+              Leaderboard
+            </button>
           </li>
           <li>
-            <NuxtLink to="/"> Popular </NuxtLink>
+            <button
+              type="button"
+              aria-haspopup="dialog"
+              @click="showComingSoon('Popular')"
+            >
+              Popular
+            </button>
           </li>
           <li>
-            <NuxtLink to="/"> Latest additions </NuxtLink>
+            <button
+              type="button"
+              aria-haspopup="dialog"
+              @click="showComingSoon('Latest additions')"
+            >
+              Latest additions
+            </button>
           </li>
         </ul>
       </div>
@@ -449,22 +467,38 @@ const closePopover = (whichPopover: string) => {
       font-weight: 500;
     }
 
-    a {
-      /* margin-bottom: 8px; */
-      display: block;
+    button {
+      background: none;
+      border: 0;
+      cursor: pointer;
+      font: inherit;
+      text-align: left;
+    }
+
+    a,
+    button {
       width: 100%;
       text-decoration: none;
       color: rgb(146, 13, 146);
-      border-radius: 5px;
+      border-radius: 16px;
+      outline: 2px solid transparent;
       padding: 10px;
       display: flex;
       align-items: center;
       align-content: center;
 
-      &:hover {
-        /* text-decoration: underline; */
-        background: rgba(255, 0, 255, 0.1);
-        color: rgb(185, 88, 185);
+      @media (prefers-reduced-motion: no-preference) {
+        transition: background-color 70ms ease-out, color 70ms ease-out,
+          outline-color 70ms ease-out, box-shadow 70ms ease-out;
+      }
+
+      &:hover,
+      &:focus-visible {
+        background-color: #ffec9c;
+        color: #503516;
+        outline-color: #fff;
+        box-shadow: 0 3px 7px #35231f45;
+        transition-duration: 0s;
       }
     }
   }
