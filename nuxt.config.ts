@@ -1,11 +1,16 @@
 // https://nuxt.com/docs/api/configuration/nuxt-config
 import Aura from "@primeuix/themes/aura";
+import blogArchive from "./app/data/blog-archive.json";
+
 export default defineNuxtConfig({
   compatibilityDate: "2025-07-15",
   devtools: { enabled: true },
   nitro: {
     // The static build ships the PHP endpoints. Apache uses its own credentials.
     ignore: ["**/api/_db.php", "**/api/_summary-secrets.php"],
+    prerender: {
+      routes: blogArchive.map(({ slug }) => `/blog-archive/${slug}`),
+    },
   },
   modules: ["@nuxt/eslint", "@primevue/nuxt-module"],
   primevue: {
@@ -80,6 +85,7 @@ export default defineNuxtConfig({
     "/": { prerender: true },
     "/categories/**": { ssr: false, prerender: false },
     "/contact": { prerender: true },
+    "/blog-archive": { prerender: true },
     // Apache serves /200.html for these URLs; the browser fetches the data.
     "/cakes/**": { ssr: false, prerender: false },
     "/directory": { ssr: false, prerender: false },

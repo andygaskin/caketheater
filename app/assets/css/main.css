@@ -26,9 +26,13 @@ dd {
   opacity: 0;
 }
 body {
-  background: #070611 url("@/assets/images/bg7.webp") no-repeat center top;
-  /* background-size: 97vw; */
-  background-size: cover;
+  background-color: #070611;
+}
+
+.page-background {
+  display: flow-root;
+  padding-bottom: var(--gap_xlarge);
+  background: url("@/assets/images/bg7.webp") center top / cover no-repeat;
 }
 
 .skip-link {

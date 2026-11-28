@@ -388,7 +388,7 @@ const closePopover = (whichPopover: string) => {
   background: none;
   cursor: pointer;
   font-family: var(--primary-font);
-  font-size: 1.4rem;
+  font-size: 1.6rem;
   text-decoration: none;
   text-shadow: 1px 1px 1px rgba(0, 0, 0, 0.418);
   display: flex;
@@ -488,8 +488,11 @@ const closePopover = (whichPopover: string) => {
       align-content: center;
 
       @media (prefers-reduced-motion: no-preference) {
-        transition: background-color 70ms ease-out, color 70ms ease-out,
-          outline-color 70ms ease-out, box-shadow 70ms ease-out;
+        transition:
+          background-color 70ms ease-out,
+          color 70ms ease-out,
+          outline-color 70ms ease-out,
+          box-shadow 70ms ease-out;
       }
 
       &:hover,

@@ -81,6 +81,14 @@ Run `npm run generate` and deploy the contents of `.output/public`, including
 detail and baker profile pages fetch data in the browser from the live PHP API; `npm run dev`
 continues to use the local mocks and does not require PHP/MySQL.
 
+The Old Blog Archive is prerendered from `app/data/blog-archive.json`. Edit the
+headline or body in that file, or delete the whole article object to remove a post.
+The file order controls the headline list. Keep existing slugs to preserve article
+URLs. The body is an array of HTML blocks and should contain only reviewed markup.
+Run `npm run generate` after editing. If you deploy by uploading over existing files,
+also remove the old generated directory for any article you deleted.
+The static `public/sitemap.xml` includes the archive index, which links to each article.
+
 Merge the rules in `deploy/apache-routes.conf` into the document-root `.htaccess`
 for both hostnames. Place the `www` rule before any HTTPS redirect in the same
 ruleset so `http://www.caketheater.com/` can reach the HTTPS bare domain in one

@@ -4,13 +4,15 @@ const atHomepage = computed(() => route.path === "/");
 </script>
 <template>
   <div>
-    <AppHeader :showIntro="atHomepage" />
+    <div class="page-background">
+      <AppHeader :showIntro="atHomepage" />
 
-    <main id="main-content" class="main" tabindex="-1">
-      <div class="page_wrapper">
-        <slot />
-      </div>
-    </main>
+      <main id="main-content" class="main" tabindex="-1">
+        <div class="page_wrapper">
+          <slot />
+        </div>
+      </main>
+    </div>
 
     <AppFooter />
   </div>
