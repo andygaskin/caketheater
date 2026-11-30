@@ -53,6 +53,11 @@ useSeoMeta({
     </header>
 
     <div class="lamplit-parchment directory_content">
+      <p class="directory_intro">
+        Cake Theater is a community of bakers from around the world. Browse the directory below to
+        meet some of the baking businesses that have shared their creations with us.
+      </p>
+
       <p v-if="pending || status === 'idle'" role="status">Loading bakers…</p>
       <div v-else-if="error" role="alert">
         <p>Unable to load the baker directory.</p>
@@ -118,6 +123,10 @@ useSeoMeta({
   padding: clamp(1rem, 4vw, var(--gap_large));
   border-start-start-radius: 0;
   border-start-end-radius: 0;
+}
+
+.directory_intro {
+  margin: 0 0 var(--gap_medium);
 }
 
 .country_nav ul,
