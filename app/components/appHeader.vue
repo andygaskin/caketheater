@@ -125,13 +125,9 @@ const closePopover = (whichPopover: string) => {
       >
         <ul>
           <li>
-            <button
-              type="button"
-              aria-haspopup="dialog"
-              @click="showComingSoon('Leaderboard')"
-            >
+            <NuxtLink to="/tiers/leaderboard" @click="closeMenuPopovers">
               Leaderboard
-            </button>
+            </NuxtLink>
           </li>
           <li>
             <button
@@ -202,7 +198,7 @@ const closePopover = (whichPopover: string) => {
   display: flex;
   justify-content: space-between;
   align-items: flex-start;
-  padding: 0 140px;
+  padding: 0 10%;
   width: 100%;
   position: absolute;
   top: 5px;
@@ -217,6 +213,12 @@ const closePopover = (whichPopover: string) => {
   transform: rotate(-4deg);
   animation: sway 3.5s ease-in-out infinite;
   animation-delay: calc(sibling-index() * 300ms);
+}
+
+@media (width < 750px) {
+  .bulb:nth-child(even) {
+    display: none;
+  }
 }
 
 /* .bulb:nth-child(odd) {

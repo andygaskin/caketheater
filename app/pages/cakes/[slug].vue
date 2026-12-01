@@ -56,9 +56,14 @@ useSeoMeta({
               <NuxtLink
                 v-if="cake.baker.username"
                 class="baker_link"
-                :to="{ name: 'profile-username', params: { username: cake.baker.username } }"
+                :to="{
+                  name: 'profile-username',
+                  params: { username: cake.baker.username },
+                }"
               >
-                <strong>{{ cake.baker.displayName || cake.baker.username }}</strong>
+                <strong>{{
+                  cake.baker.displayName || cake.baker.username
+                }}</strong>
               </NuxtLink>
               <strong v-else>{{ cake.baker.displayName }}</strong>
               <span v-if="cake.baker.country"
@@ -116,7 +121,7 @@ useSeoMeta({
               </div>
               <div>
                 <div v-if="publicDescription" class="body_text">
-                  <p v-if="!bakerDescription"><strong>Cake Theater's take</strong></p>
+                  <!-- <p v-if="!bakerDescription"><strong>Cake Theater's take</strong></p> -->
                   {{ publicDescription }}
                   <hr />
                 </div>
@@ -130,7 +135,9 @@ useSeoMeta({
                       :key="comment.id"
                       class="comment"
                     >
-                      <p class="comment_author">{{ comment.author.displayName }}</p>
+                      <p class="comment_author">
+                        {{ comment.author.displayName }}
+                      </p>
                       <p class="comment_body">{{ comment.body }}</p>
                     </article>
                   </div>

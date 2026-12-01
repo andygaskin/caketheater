@@ -77,14 +77,20 @@ Check out the [deployment documentation](https://nuxt.com/docs/getting-started/d
 ## Static deployment with client-rendered categories, cake details, and profiles
 
 Run `npm run generate` and deploy the contents of `.output/public`, including
-`200.html`. The homepage and contact page are prerendered. Category listings and cake
-detail and baker profile pages fetch data in the browser from the live PHP API; `npm run dev`
-continues to use the local mocks and does not require PHP/MySQL.
+`200.html`. The homepage and contact page are prerendered. Category listings, cake
+details, baker profiles, and the leaderboard fetch data in the browser from the live
+PHP API. `npm run dev` uses local mocks and does not require PHP/MySQL.
 
 The Old Blog Archive is prerendered from `app/data/blog-archive.json`. Edit the
 headline or body in that file, or delete the whole article object to remove a post.
 The file order controls the headline list. Keep existing slugs to preserve article
 URLs. The body is an array of HTML blocks and should contain only reviewed markup.
+The optional `author` field sets the byline. Put legacy images in
+`public/blog-archive-media/blog_images/`. The build matches each post's
+`legacyId` to filenames such as `news177.jpg` for the listing and
+`news177_large.jpg` for the article. Set `thumbnail` or `mainImage` to
+override either filename, and use `imageAlt` to describe the main image.
+The listing uses the main image if a separate thumbnail is unavailable.
 Run `npm run generate` after editing. If you deploy by uploading over existing files,
 also remove the old generated directory for any article you deleted.
 The static `public/sitemap.xml` includes the archive index, which links to each article.
@@ -104,9 +110,10 @@ RewriteRule ^ https://caketheater.com%1 [R=301,L,NE]
 RewriteRule ^cakes/?$ / [R=302,L]
 RewriteRule ^cake/([^/]+)/?$ /cakes/$1/ [R=301,L]
 
-# Let Nuxt handle cake detail URLs, including direct visits and refreshes.
+# Serve the shared Nuxt app for direct visits to client-rendered routes.
 RewriteRule ^cakes/[^/]+/?$ /200.html [L]
 RewriteRule ^directory/?$ /200.html [L]
+RewriteRule ^tiers/leaderboard/?$ /200.html [L]
 RewriteRule ^profile/[^/]+/?$ /200.html [L]
 # Category listings, including Latest and numbered pages.
 RewriteRule ^categories/[^/]+(?:/latest)?(?:/page/[0-9]+)?/?$ /200.html [L]

@@ -1,9 +1,18 @@
 // https://nuxt.com/docs/api/configuration/nuxt-config
+import { readdirSync } from "node:fs";
 import Aura from "@primeuix/themes/aura";
 import blogArchive from "./app/data/blog-archive.json";
 
+const blogImageFiles = readdirSync(
+  new URL("./public/blog-archive-media/blog_images/", import.meta.url),
+  { withFileTypes: true },
+)
+  .filter((entry) => entry.isFile() && /^news\d+(?:_large)?\.jpg$/.test(entry.name))
+  .map((entry) => entry.name);
+
 export default defineNuxtConfig({
   compatibilityDate: "2025-07-15",
+  appConfig: { blogImageFiles },
   devtools: { enabled: true },
   nitro: {
     // The static build ships the PHP endpoints. Apache uses its own credentials.
@@ -89,6 +98,7 @@ export default defineNuxtConfig({
     // Apache serves /200.html for these URLs; the browser fetches the data.
     "/cakes/**": { ssr: false, prerender: false },
     "/directory": { ssr: false, prerender: false },
+    "/tiers/leaderboard": { ssr: false, prerender: false },
     "/profile/**": { ssr: false, prerender: false },
     "/admin/summaries": { ssr: false, prerender: false },
 
