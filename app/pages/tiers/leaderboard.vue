@@ -31,7 +31,7 @@ useSeoMeta({
     </header>
 
     <div class="lamplit-parchment leaderboard_content">
-      <p class="leaderboard_intro">
+      <p class="body_text leaderboard_intro">
         While we keep things light and non-competitive, it's kind of fun to see
         how other bakers are doing. The secret recipe to determine Cake Theater
         rankings was passed down from Great Grandma Cake Theater. Boy, her
@@ -61,45 +61,43 @@ useSeoMeta({
             >{{ index + 1 }}
           </span>
           <div class="baker_identity">
-            <div class="baker_name_line">
-              <NuxtLink
-                class="baker_name"
-                :to="{
-                  name: 'profile-username',
-                  params: { username: baker.username },
-                }"
-              >
-                {{ baker.name }}
-              </NuxtLink>
-              <button
-                v-if="baker.badge_count"
-                type="button"
-                class="baker_badges"
-                :aria-label="baker.badgeLabel"
-                :title="baker.badgeLabel"
-                :popovertarget="`badge-count-${index}`"
-              >
-                <i
-                  v-for="badge in baker.badge_count"
-                  :key="badge"
-                  class="pi pi-circle-fill"
-                  aria-hidden="true"
-                />
-              </button>
-              <span v-else class="sr-only">{{ baker.badgeLabel }}</span>
-              <span
-                v-if="baker.badge_count"
-                :id="`badge-count-${index}`"
-                class="badge_count"
-                popover="auto"
-              >
-                {{ baker.badgeLabel }}
-              </span>
-            </div>
+            <NuxtLink
+              class="baker_name"
+              :to="{
+                name: 'profile-username',
+                params: { username: baker.username },
+              }"
+            >
+              {{ baker.name }}
+            </NuxtLink>
             <span v-if="baker.location" class="baker_location">{{
               baker.location
             }}</span>
           </div>
+          <div v-if="baker.badge_count" class="baker_awards">
+            <button
+              type="button"
+              class="baker_badges"
+              :aria-label="baker.badgeLabel"
+              :title="baker.badgeLabel"
+              :popovertarget="`badge-count-${index}`"
+            >
+              <i
+                v-for="badge in baker.badge_count"
+                :key="badge"
+                class="pi pi-circle-fill"
+                aria-hidden="true"
+              />
+            </button>
+            <span
+              :id="`badge-count-${index}`"
+              class="badge_count"
+              popover="auto"
+            >
+              {{ baker.badgeLabel }}
+            </span>
+          </div>
+          <span v-else class="sr-only">{{ baker.badgeLabel }}</span>
           <div class="baker_bar" aria-hidden="true">
             <span :style="{ width: `${baker.bar_width}%` }" />
           </div>
@@ -144,7 +142,7 @@ useSeoMeta({
 
 .leaderboard_row {
   display: grid;
-  grid-template-columns: 2.75rem minmax(0, 1.4fr) minmax(0, 1fr);
+  grid-template-columns: 2.75rem minmax(0, 1.2fr) minmax(0, 1.25fr) minmax(0, 1fr);
   gap: var(--gap_small) var(--gap_medium);
   align-items: center;
   padding-block: 0.875rem;
@@ -171,17 +169,9 @@ useSeoMeta({
   color: var(--primary-color);
 }
 
-.baker_name_line {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 0.25rem 0.5rem;
-}
-
 .baker_name {
   color: var(--primary-color);
   font-weight: 700;
-  min-width: 0;
 }
 
 .baker_location {
@@ -195,12 +185,12 @@ useSeoMeta({
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  justify-content: center;
+  justify-content: flex-start;
   gap: 0.25rem;
   min-width: 1.5rem;
   min-height: 1.5rem;
   max-width: 100%;
-  padding: 0.15rem;
+  padding: 0.15rem 0;
   border: 0;
   border-radius: 0.25rem;
   background: transparent;
@@ -240,6 +230,7 @@ useSeoMeta({
 }
 
 .baker_bar {
+  grid-column: 4;
   height: 0.55rem;
   overflow: hidden;
   border-radius: 999px;
@@ -259,8 +250,9 @@ useSeoMeta({
     column-gap: var(--gap_small);
   }
 
+  .baker_awards,
   .baker_bar {
-    grid-column: 2 / -1;
+    grid-column: 2;
   }
 }
 </style>
