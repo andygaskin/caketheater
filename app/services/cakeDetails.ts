@@ -132,3 +132,14 @@ export async function fetchCakeDetail(slug: string): Promise<CakeDetail> {
 
   return normalizeCake(data.cake);
 }
+
+export async function recordCakeView(cakeId: number): Promise<void> {
+  try {
+    await $fetch("/api/cake-view.php", {
+      method: "POST",
+      body: { cake_id: cakeId },
+    });
+  } catch {
+    // The cake stays usable if the view counter is unavailable.
+  }
+}

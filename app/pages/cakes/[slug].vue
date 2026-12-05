@@ -1,21 +1,43 @@
 <script setup lang="ts">
-import { fetchCakeDetail } from "@/services/cakeDetails";
+import { fetchCakeDetail, recordCakeView } from "@/services/cakeDetails";
 import { countryName } from "@/utils/country";
 
 const route = useRoute();
 const slug = computed(() => String(route.params.slug || ""));
 
 const {
-  data: cake,
+  data: cakeDetail,
   pending,
   error,
   status,
   refresh,
 } = await useAsyncData(
   () => `cake:${slug.value}`,
-  () => fetchCakeDetail(slug.value),
+  async () => {
+    const requestedSlug = slug.value;
+    return { requestedSlug, cake: await fetchCakeDetail(requestedSlug) };
+  },
   { server: false, lazy: true },
 );
+const cake = computed(() => cakeDetail.value?.cake);
+
+if (import.meta.client && !import.meta.dev) {
+  const viewedCakeId = computed(() => {
+    const detail = cakeDetail.value;
+    if (status.value === "success" && detail?.requestedSlug === slug.value) {
+      return detail.cake.id;
+    }
+    return undefined;
+  });
+
+  watch(
+    viewedCakeId,
+    (id) => {
+      if (id !== undefined) void recordCakeView(id);
+    },
+    { immediate: true, flush: "post" },
+  );
+}
 
 // The reactive async-data key also fetches again when the slug changes.
 const notFound = computed(() => error.value?.statusCode === 404);
