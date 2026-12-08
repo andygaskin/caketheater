@@ -33,12 +33,13 @@ useSeoMeta({
     <div class="lamplit-parchment leaderboard_content">
       <p class="body_text leaderboard_intro">
         Cake Theater is a friendly place. We're here to look at cakes, add our
-        own cakes, and occasionally wonder how our cake is doing. Our rankings
-        follow a secret recipe handed down by Great Grandma Cake Theater. Boy,
-        her algorithms were something to behold! We think she counted cake
-        submissions, views and popularity, badges, shares, and a few other
-        things she took to her grave. The numbers update every night while you
-        sleep. Great Grandma would have wanted you to get some rest.
+        own cakes, and occasionally wonder how our cake is doing. It ain't a
+        competitive thing. <strong>Nonetheless, we keep score.</strong> Our
+        rankings follow a secret recipe handed down by Great Grandma Cake
+        Theater. Boy, her algorithms were something to behold! We think she
+        counted cake submissions, views and popularity, badges, shares, and a
+        few other things she took to her grave. The numbers update every night
+        while you sleep. Great Grandma would have wanted you to get some rest.
       </p>
 
       <p v-if="pending || status === 'idle'" role="status">

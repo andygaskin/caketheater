@@ -1,4 +1,4 @@
-import cakeDetailMock from "@/mock/cakeDetailsMock.json";
+import bakerDirectoryMock from "@/mock/bakerDirectoryMock.json";
 
 type DirectoryBaker = {
   username: string;
@@ -13,19 +13,7 @@ type BakerDirectory = { bakers: DirectoryBaker[] };
 
 export async function fetchBakerDirectory(): Promise<BakerDirectory> {
   if (import.meta.dev) {
-    const { baker } = cakeDetailMock.cake;
-    return {
-      bakers: [
-        {
-          username: baker.username,
-          name: baker.organization,
-          country: baker.country,
-          city: "",
-          state: "",
-          premium: false,
-        },
-      ],
-    };
+    return bakerDirectoryMock;
   }
 
   return await $fetch<BakerDirectory>("/api/baker-directory.php");

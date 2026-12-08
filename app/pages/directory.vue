@@ -26,15 +26,22 @@ const countries = computed(() => {
     id: code ? `country-${code.toLowerCase()}` : "country-unlisted",
     name: code ? countryName(code) : "Country not listed",
     bakers: group.sort(
-      (a, b) => alphabetize(a.name, b.name) || alphabetize(a.username, b.username),
+      (a, b) =>
+        alphabetize(a.name, b.name) || alphabetize(a.username, b.username),
     ),
   })).sort(
-    (a, b) => Number(b.code === "US") - Number(a.code === "US") || alphabetize(a.name, b.name),
+    (a, b) =>
+      Number(b.code === "US") - Number(a.code === "US") ||
+      alphabetize(a.name, b.name),
   );
 });
 
 watch(countries, async (groups) => {
-  if (import.meta.client && groups.length && window.location.hash.startsWith("#country-")) {
+  if (
+    import.meta.client &&
+    groups.length &&
+    window.location.hash.startsWith("#country-")
+  ) {
     await nextTick();
     document.getElementById(window.location.hash.slice(1))?.scrollIntoView();
   }
@@ -42,7 +49,8 @@ watch(countries, async (groups) => {
 
 useSeoMeta({
   title: "Baker Directory — Cake Theater",
-  description: "Browse Cake Theater bakers by country and explore their submitted cakes.",
+  description:
+    "Browse Cake Theater bakers by country and explore their submitted cakes.",
 });
 </script>
 
@@ -54,8 +62,9 @@ useSeoMeta({
 
     <div class="lamplit-parchment directory_content">
       <p class="directory_intro">
-        Cake Theater is a community of bakers from around the world. Browse the directory below to
-        meet some of the baking businesses that have shared their creations with us.
+        Cake Theater is a community of bakers from around the world. Browse the
+        directory below to meet some of the baking businesses that have shared
+        their creations with us.
       </p>
 
       <p v-if="pending || status === 'idle'" role="status">Loading bakers…</p>
@@ -66,7 +75,11 @@ useSeoMeta({
       <p v-else-if="!countries.length">No bakers are listed yet.</p>
 
       <div v-else>
-        <nav v-if="countries.length > 1" class="country_nav" aria-label="Jump to country">
+        <nav
+          v-if="countries.length > 1"
+          class="country_nav"
+          aria-label="Jump to country"
+        >
           <ul>
             <li v-for="country in countries" :key="country.id">
               <a :href="`#${country.id}`">{{ country.name }}</a>
@@ -86,10 +99,21 @@ useSeoMeta({
               <NuxtLink
                 class="baker_entry"
                 :class="{ premium_entry: baker.premium }"
-                :to="{ name: 'profile-username', params: { username: baker.username } }"
+                :to="{
+                  name: 'profile-username',
+                  params: { username: baker.username },
+                }"
               >
-                <span class="baker_name">{{ baker.name }}</span>
-                <span v-if="baker.premium" class="premium_label">Premium</span>
+                <span class="baker_heading">
+                  <span class="baker_name">{{ baker.name }}</span>
+                  <span
+                    v-if="baker.premium"
+                    class="pi pi-star-fill premium_icon"
+                    role="img"
+                    aria-label="Premium"
+                    title="Premium"
+                  ></span>
+                </span>
                 <span v-if="baker.city || baker.state" class="baker_location">
                   {{ [baker.city, baker.state].filter(Boolean).join(", ") }}
                 </span>
@@ -158,17 +182,19 @@ useSeoMeta({
 .baker_list {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(min(100%, 15rem), 1fr));
-  gap: var(--gap_small);
+  grid-auto-rows: 1fr;
+  gap: 19px var(--gap_small);
   margin: var(--gap_small) 0 0;
 }
 
 .baker_entry {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--gap_xsmall) var(--gap_small);
+  display: grid;
+  gap: var(--gap_xsmall);
   align-content: start;
-  align-items: baseline;
   height: 100%;
+  line-height: 1.35;
+  /* Reserve two lines each for the name and location. */
+  min-height: calc(4lh + 2 * var(--gap_small) + var(--gap_xsmall) + 2px);
   padding: var(--gap_small);
   border: 1px solid #dfcbbb;
   border-radius: 8px;
@@ -182,13 +208,19 @@ useSeoMeta({
   outline-offset: 2px;
 }
 
+.baker_heading {
+  display: flex;
+  align-items: baseline;
+  gap: var(--gap_small);
+}
+
 .baker_name {
+  min-width: 0;
   font-weight: 700;
   text-decoration: underline;
 }
 
 .baker_location {
-  flex-basis: 100%;
   color: #4e423c;
   font-size: 0.875rem;
 }
@@ -198,7 +230,7 @@ useSeoMeta({
   background: #e0f2f6;
 }
 
-.premium_label {
+.premium_icon {
   color: #194f62;
   font-size: 0.8rem;
 }

@@ -99,7 +99,7 @@ const closePopover = (whichPopover: string) => {
         id="menu_dropdown"
         popover
         style="position-anchor: --menu_item_cakes"
-        class="menu_dropdown"
+        class="menu_dropdown menu_dropdown_cakes"
       >
         <div v-for="category in categoryMenu" :key="category.slug">
           <h3>{{ category.name }}</h3>
@@ -431,7 +431,7 @@ const closePopover = (whichPopover: string) => {
 
   &:popover-open {
     display: grid;
-    grid-template-columns: 1fr 1fr 1fr 1fr;
+    grid-template-columns: repeat(var(--menu-columns, 1), 1fr);
     gap: var(--gap_medium);
     /* transform: translateY(0); */
 
@@ -503,6 +503,10 @@ const closePopover = (whichPopover: string) => {
       }
     }
   }
+}
+
+.menu_dropdown_cakes {
+  --menu-columns: 4;
 }
 
 @keyframes fade_in {
