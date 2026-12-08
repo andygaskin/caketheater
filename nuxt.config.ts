@@ -99,6 +99,7 @@ export default defineNuxtConfig({
     "/cakes/**": { ssr: false, prerender: false },
     "/directory": { ssr: false, prerender: false },
     "/tiers/leaderboard": { ssr: false, prerender: false },
+    "/tiers/popular": { ssr: false, prerender: false },
     "/profile/**": { ssr: false, prerender: false },
     "/admin/summaries": { ssr: false, prerender: false },
 

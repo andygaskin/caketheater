@@ -130,13 +130,9 @@ const closePopover = (whichPopover: string) => {
             </NuxtLink>
           </li>
           <li>
-            <button
-              type="button"
-              aria-haspopup="dialog"
-              @click="showComingSoon('Popular')"
-            >
+            <NuxtLink to="/tiers/popular" @click="closeMenuPopovers">
               Popular
-            </button>
+            </NuxtLink>
           </li>
           <li>
             <button

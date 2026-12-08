@@ -78,7 +78,7 @@ Check out the [deployment documentation](https://nuxt.com/docs/getting-started/d
 
 Run `npm run generate` and deploy the contents of `.output/public`, including
 `200.html`. The homepage and contact page are prerendered. Category listings, cake
-details, baker profiles, and the leaderboard fetch data in the browser from the live
+details, baker profiles, the leaderboard, and Popular fetch data in the browser from the live
 PHP API. `npm run dev` uses local mocks and does not require PHP/MySQL.
 
 The Old Blog Archive is prerendered from `app/data/blog-archive.json`. Edit the
@@ -113,7 +113,7 @@ RewriteRule ^cake/([^/]+)/?$ /cakes/$1/ [R=301,L]
 # Serve the shared Nuxt app for direct visits to client-rendered routes.
 RewriteRule ^cakes/[^/]+/?$ /200.html [L]
 RewriteRule ^directory/?$ /200.html [L]
-RewriteRule ^tiers/leaderboard/?$ /200.html [L]
+RewriteRule ^tiers/(leaderboard|popular)/?$ /200.html [L]
 RewriteRule ^profile/[^/]+/?$ /200.html [L]
 # Category listings, including Latest and numbered pages.
 RewriteRule ^categories/[^/]+(?:/latest)?(?:/page/[0-9]+)?/?$ /200.html [L]
@@ -151,6 +151,22 @@ After deployment, check a direct cake URL, refresh it, navigate from the
 homepage, and try an unknown slug. Also check that an API failure shows a retry
 button. Cake-specific metadata updates in the browser; social previews may not
 include it, and missing cakes display an in-app error rather than an HTTP 404.
+
+Before deploying cake view recording, apply `deploy/cake-views.sql` to the live
+database, which already needs the `cakes.views` column. Deploy
+`public/api/cake-view.php` with the generated frontend. The endpoint uses a
+30-minute anonymous session over HTTPS and stores daily counts in UTC. After
+deployment, load an active cake and confirm that both counts increase once.
+Refresh in the same session to check that both counts stay the same.
+
+Periodically remove expired deduplication records with
+`DELETE FROM cake_view_sessions WHERE expires_at < UTC_TIMESTAMP() - INTERVAL 1 DAY`.
+If you import legacy counts, set the baseline once before enabling the endpoint
+so the import cannot overwrite new views.
+
+Deploy `public/api/popular.php` with the generated frontend and the `/tiers/popular`
+rewrite. Popular uses the existing `cake_views_daily` table and includes today and
+the previous 27 UTC dates. Check both the Tiers menu link and a direct visit.
 
 Deploy `public/api/baker-profile.php` and the updated `public/api/cake-detail.php`
 with the frontend and the `/profile` rewrite. Profile URLs use `accounts.username`.

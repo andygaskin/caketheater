@@ -32,13 +32,13 @@ useSeoMeta({
 
     <div class="lamplit-parchment leaderboard_content">
       <p class="body_text leaderboard_intro">
-        While we keep things light and non-competitive, it's kind of fun to see
-        how other bakers are doing. The secret recipe to determine Cake Theater
-        rankings was passed down from Great Grandma Cake Theater. Boy, her
-        algorithms were something to behold! Rumor has it that the formula is
-        based on cake submissions, popularity, badges achieved, social sharing,
-        and other juicy tidbits that shout "this is quite the baker!" Statistics
-        are compiled every night while you're sleeping.
+        Cake Theater is a friendly place. We're here to look at cakes, add our
+        own cakes, and occasionally wonder how our cake is doing. Our rankings
+        follow a secret recipe handed down by Great Grandma Cake Theater. Boy,
+        her algorithms were something to behold! We think she counted cake
+        submissions, views and popularity, badges, shares, and a few other
+        things she took to her grave. The numbers update every night while you
+        sleep. Great Grandma would have wanted you to get some rest.
       </p>
 
       <p v-if="pending || status === 'idle'" role="status">
@@ -142,7 +142,10 @@ useSeoMeta({
 
 .leaderboard_row {
   display: grid;
-  grid-template-columns: 2.75rem minmax(0, 1.2fr) minmax(0, 1.25fr) minmax(0, 1fr);
+  grid-template-columns: 2.75rem minmax(0, 1.2fr) minmax(0, 1.25fr) minmax(
+      0,
+      1fr
+    );
   gap: var(--gap_small) var(--gap_medium);
   align-items: center;
   padding-block: 0.875rem;
