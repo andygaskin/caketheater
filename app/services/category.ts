@@ -1,4 +1,4 @@
-import categoryMock from "@/mock/categoryMock.json";
+import { getLatestMockCakes, mockCategoryCakes } from "@/mock/categoryCakes";
 
 export type CategoryCake = {
   slug: string;
@@ -22,8 +22,7 @@ export async function fetchCategoryCakes(
   sort: CategorySort = "popular",
 ): Promise<CategoryPage> {
   if (import.meta.dev) {
-    // Fixtures have no dates or scores; reverse their order for the Latest preview.
-    const cakes = sort === "latest" ? [...categoryMock].reverse() : categoryMock;
+    const cakes = sort === "latest" ? getLatestMockCakes() : mockCategoryCakes;
     return {
       cakes: cakes.slice((page - 1) * CATEGORY_PAGE_SIZE, page * CATEGORY_PAGE_SIZE),
       total: cakes.length,

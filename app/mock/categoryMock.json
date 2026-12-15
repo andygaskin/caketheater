@@ -1,74 +1,295 @@
-[
-  {
-    "slug": "monkey-love",
-    "title": "Monkey Love",
-    "baker": "mycakeswithlove",
-    "cover_filename": "3331dc3d100b8867f7aa162e08a92aa9"
-  },
-  {
-    "slug": "piano-cupcakes-2",
-    "title": "Piano Cupcakes",
-    "baker": "pangcakes",
-    "cover_filename": "9eafdfad3d309cda12edb6d1b011d6f4"
-  },
-  {
-    "slug": "mod-monkeys-",
-    "title": "Mod Monkeys",
-    "baker": "mycakeswithlove",
-    "cover_filename": "827fe2cc995accc4f2899096e7c25ee2"
-  },
-  {
-    "slug": "barbie--2",
-    "title": "Barbie",
-    "baker": "mycakeswithlove",
-    "cover_filename": "9d6b0b73c6b91e462920bfaab78f7d94"
-  },
-  {
-    "slug": "charlie-brown-party",
-    "title": "Charlie Brown Party",
-    "baker": "SamaritanSweets",
-    "cover_filename": "dc7440433ce4bfb0fca8eb32014395b0"
-  },
-  {
-    "slug": "strawberry-shortcake-2",
-    "title": "Strawberry Shortcake",
-    "baker": "mycakeswithlove",
-    "cover_filename": "3ccaa50b9bd4662093bde8f51719133c"
-  },
-  {
-    "slug": "lego-ninjago",
-    "title": "Lego Ninjago",
-    "baker": "SamaritanSweets",
-    "cover_filename": "7effb18a64f9cf9be5e7f3ace93e9870"
-  },
-  {
-    "slug": "barbie-birthday-cake",
-    "title": "Barbie Birthday Cake",
-    "baker": "HTCupcake",
-    "cover_filename": "d9847a910c0bd1acadf812b9dddca981"
-  },
-  {
-    "slug": "my-little-pony-carousel-cake",
-    "title": "My Little Pony Carousel Cake",
-    "baker": "mindyscakes",
-    "cover_filename": "ce027f07962e27383bfdb80be53b13c8"
-  },
-  {
-    "slug": "dora-the-explorer",
-    "title": "Dora the Explorer",
-    "baker": "mycakeswithlove",
-    "cover_filename": "98b493c8ebc7bb8cd7dceca6b3aa09ca"
-  },
-  {
-    "slug": "the-avengers-cake",
-    "title": "The Avengers Cake",
-    "baker": "mycakeswithlove",
-    "cover_filename": "a44d14d901eb9849eda4d8bce06d14b7"
-  },
-  {
-    "slug": "red-sox-jersey",
-    "title": "Red Sox Jersey",
-    "baker": "mycakeswithlove",
-    "cover_filename": "532b77b61e3d5b6ac1ae16abffe042ba"
-  }
-]
+{
+  "cakes": [
+    {
+      "slug": "monkey-love",
+      "title": "Monkey Love",
+      "baker": "mycakeswithlove",
+      "cover_filename": "3331dc3d100b8867f7aa162e08a92aa9",
+      "id": 868,
+      "created_at": "2012-02-20 11:05:46"
+    },
+    {
+      "slug": "piano-cupcakes-2",
+      "title": "Piano Cupcakes",
+      "baker": "pangcakes",
+      "cover_filename": "9eafdfad3d309cda12edb6d1b011d6f4",
+      "id": 436,
+      "created_at": "2011-10-07 15:11:42"
+    },
+    {
+      "slug": "mod-monkeys-",
+      "title": "Mod Monkeys",
+      "baker": "mycakeswithlove",
+      "cover_filename": "827fe2cc995accc4f2899096e7c25ee2",
+      "id": 734,
+      "created_at": "2012-01-25 23:13:20"
+    },
+    {
+      "slug": "barbie--2",
+      "title": "Barbie",
+      "baker": "mycakeswithlove",
+      "cover_filename": "9d6b0b73c6b91e462920bfaab78f7d94",
+      "id": 736,
+      "created_at": "2012-01-25 23:14:56"
+    },
+    {
+      "slug": "charlie-brown-party",
+      "title": "Charlie Brown Party",
+      "baker": "SamaritanSweets",
+      "cover_filename": "dc7440433ce4bfb0fca8eb32014395b0",
+      "id": 224,
+      "created_at": "2011-07-24 21:34:01"
+    },
+    {
+      "slug": "strawberry-shortcake-2",
+      "title": "Strawberry Shortcake",
+      "baker": "mycakeswithlove",
+      "cover_filename": "3ccaa50b9bd4662093bde8f51719133c",
+      "id": 831,
+      "created_at": "2012-01-28 22:33:02"
+    },
+    {
+      "slug": "lego-ninjago",
+      "title": "Lego Ninjago",
+      "baker": "SamaritanSweets",
+      "cover_filename": "7effb18a64f9cf9be5e7f3ace93e9870",
+      "id": 695,
+      "created_at": "2012-01-18 17:23:47"
+    },
+    {
+      "slug": "barbie-birthday-cake",
+      "title": "Barbie Birthday Cake",
+      "baker": "HTCupcake",
+      "cover_filename": "d9847a910c0bd1acadf812b9dddca981",
+      "id": 1174,
+      "created_at": "2012-07-08 17:29:17"
+    },
+    {
+      "slug": "my-little-pony-carousel-cake",
+      "title": "My Little Pony Carousel Cake",
+      "baker": "mindyscakes",
+      "cover_filename": "ce027f07962e27383bfdb80be53b13c8",
+      "id": 552,
+      "created_at": "2011-10-22 00:53:35"
+    },
+    {
+      "slug": "dora-the-explorer",
+      "title": "Dora the Explorer",
+      "baker": "mycakeswithlove",
+      "cover_filename": "98b493c8ebc7bb8cd7dceca6b3aa09ca",
+      "id": 1043,
+      "created_at": "2012-05-28 00:26:58"
+    },
+    {
+      "slug": "the-avengers-cake",
+      "title": "The Avengers Cake",
+      "baker": "mycakeswithlove",
+      "cover_filename": "a44d14d901eb9849eda4d8bce06d14b7",
+      "id": 974,
+      "created_at": "2012-05-22 09:04:44"
+    },
+    {
+      "slug": "red-sox-jersey",
+      "title": "Red Sox Jersey",
+      "baker": "mycakeswithlove",
+      "cover_filename": "532b77b61e3d5b6ac1ae16abffe042ba",
+      "id": 785,
+      "created_at": "2012-01-26 10:55:12"
+    },
+    {
+      "slug": "minnie-mouse-first-birthday",
+      "title": "Minnie Mouse first birthday",
+      "baker": "mycakeswithlove",
+      "cover_filename": "0ccc2901691a8d6d994205be9a4c6ee2",
+      "id": 1600,
+      "created_at": "2012-11-12 07:44:39"
+    },
+    {
+      "slug": "13th-birthday-cake",
+      "title": "Sweet 13th Birthday Cake",
+      "baker": "mycakes2010",
+      "cover_filename": "2f24cab41a24f4d26de59101275810df",
+      "id": 701,
+      "created_at": "2012-01-21 23:15:38"
+    },
+    {
+      "slug": "minnie-mouse-2",
+      "title": "Minnie Mouse",
+      "baker": "mycakeswithlove",
+      "cover_filename": "f9cc56c2f510518e48edb56f52b2dc06",
+      "id": 802,
+      "created_at": "2012-01-26 11:52:50"
+    },
+    {
+      "slug": "birthday-for-a-17-years-old",
+      "title": "Birthday for a 17 year old",
+      "baker": "mycakes2010",
+      "cover_filename": "64e5ad8795739eddd0c9bb6af50afccf",
+      "id": 859,
+      "created_at": "2012-02-18 20:46:48"
+    },
+    {
+      "slug": "nissan-skyline-gtr-cake",
+      "title": "Nissan Skyline GTR Cake",
+      "baker": "mycakeswithlove",
+      "cover_filename": "425690d72cbf17ccd4375c9221675ebd",
+      "id": 787,
+      "created_at": "2012-01-26 11:00:34"
+    },
+    {
+      "slug": "sweet-16-camo-cake",
+      "title": "Sweet 16 Camo Cake",
+      "baker": "SweetlyIrresistible",
+      "cover_filename": "39fa02da3956e29a04ee27f6dea113a8",
+      "id": 1123,
+      "created_at": "2012-06-07 16:29:10"
+    },
+    {
+      "slug": "maya-smash-cake",
+      "title": "Maya Smash cake",
+      "baker": "pangcakes",
+      "cover_filename": "36ec1130bf8ae743e30ba1ad739f7699",
+      "id": 1015,
+      "created_at": "2012-05-27 21:15:07"
+    },
+    {
+      "slug": "estelles-smash-cake",
+      "title": "Estelle's Smash cake",
+      "baker": "pangcakes",
+      "cover_filename": "b4eef5222f32d140eb69073d5718bc3a",
+      "id": 390,
+      "created_at": "2011-10-07 01:45:05"
+    },
+    {
+      "slug": "owl-birthday-cake",
+      "title": "Owl birthday cake",
+      "baker": "ReneW",
+      "cover_filename": "ac081eec62d44c609bab9b7625d5d907",
+      "id": 277,
+      "created_at": "2011-08-05 00:53:32"
+    },
+    {
+      "slug": "pink-pirate-girl-birthday-cake",
+      "title": "Pink Pirate Girl Birthday Cake",
+      "baker": "mycakes2010",
+      "cover_filename": "6f9a5d4ea166dbdf912e4e9f4956996a",
+      "id": 932,
+      "created_at": "2012-04-21 20:39:59"
+    },
+    {
+      "slug": "skylander-cupcakes",
+      "title": "Skylanders Cupcakes",
+      "baker": "mycakeswithlove",
+      "cover_filename": "cd9007f77d320f28e4d20fb7d8d4c4b8",
+      "id": 1845,
+      "created_at": "2013-01-18 11:11:40"
+    },
+    {
+      "slug": "doc-mcstuffings-cakes",
+      "title": "Doc Mcstuffins cakes",
+      "baker": "mycakeswithlove",
+      "cover_filename": "4a3037a3f4967b34fec890287c701bae",
+      "id": 2188,
+      "created_at": "2013-05-13 09:27:00"
+    },
+    {
+      "slug": "my-brothers-16th-birthday-cake",
+      "title": "My Brothers 16th Birthday Cake",
+      "baker": "BinaTheBaker16",
+      "cover_filename": "4c6439dfce771b5e079fc98802f4d15e",
+      "id": 2808,
+      "created_at": "2015-03-14 09:24:38"
+    },
+    {
+      "slug": "rock-star",
+      "title": "Rock Star",
+      "baker": "mycakeswithlove",
+      "cover_filename": "ac9ada9307467b3bdac60d599ab1155b",
+      "id": 2806,
+      "created_at": "2015-02-26 09:18:45"
+    },
+    {
+      "slug": "frozen-4",
+      "title": "Frozen",
+      "baker": "mycakeswithlove",
+      "cover_filename": "e4eed750a9622015ae3cac8b717d7095",
+      "id": 2804,
+      "created_at": "2015-02-26 09:16:27"
+    },
+    {
+      "slug": "curious-george-2",
+      "title": "Curious George",
+      "baker": "mycakeswithlove",
+      "cover_filename": "1dcc73d18647adef7988da67ebbddcbb",
+      "id": 2801,
+      "created_at": "2015-02-26 09:12:52"
+    },
+    {
+      "slug": "hotel-transylvania",
+      "title": "Hotel Transylvania",
+      "baker": "mycakeswithlove",
+      "cover_filename": "1fed5e5448450d0b37eb4d17738985f6",
+      "id": 2795,
+      "created_at": "2015-02-26 09:01:07"
+    },
+    {
+      "slug": "frozen-3",
+      "title": "Frozen",
+      "baker": "mycakeswithlove",
+      "cover_filename": "751abdc0c190b140708ad69081273a03",
+      "id": 2792,
+      "created_at": "2015-02-26 08:55:10"
+    },
+    {
+      "slug": "golf-themed-70th-birthday",
+      "title": "Golf Themed 70th Birthday",
+      "baker": "mycakeswithlove",
+      "cover_filename": "1bcbd69e7ff546f9628f5c2f47ee6664",
+      "id": 2791,
+      "created_at": "2015-02-26 08:53:00"
+    },
+    {
+      "slug": "monsters-inc",
+      "title": "Monsters Inc",
+      "baker": "mycakeswithlove",
+      "cover_filename": "bc086f53f2e49c9493c029614384f99f",
+      "id": 2790,
+      "created_at": "2015-02-26 08:51:06"
+    },
+    {
+      "slug": "dallas-cowboys",
+      "title": "Dallas Cowboys",
+      "baker": "mycakeswithlove",
+      "cover_filename": "41aef909c52a5406a9e981971d8c877a",
+      "id": 2788,
+      "created_at": "2015-02-26 08:47:31"
+    },
+    {
+      "slug": "phineas-and-ferb",
+      "title": "Phineas And Ferb",
+      "baker": "mycakeswithlove",
+      "cover_filename": "586b525222c9903c1106e8fde51db347",
+      "id": 2787,
+      "created_at": "2015-02-26 08:45:59"
+    },
+    {
+      "slug": "frozen-2",
+      "title": "Frozen",
+      "baker": "mycakeswithlove",
+      "cover_filename": "68aa2117e893f298c3970c26e09f18b0",
+      "id": 2786,
+      "created_at": "2015-02-26 08:44:59"
+    },
+    {
+      "slug": "mickey-mouse-cake",
+      "title": "Mickey Mouse Cake",
+      "baker": "mycakeswithlove",
+      "cover_filename": "4570e975039188e44fc70cc57ddf4249",
+      "id": 2784,
+      "created_at": "2015-02-26 08:41:46"
+    }
+  ],
+  "total": 1270,
+  "page": 1,
+  "pageSize": 24
+}

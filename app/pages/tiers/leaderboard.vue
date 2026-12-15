@@ -142,6 +142,8 @@ useSeoMeta({
 }
 
 .leaderboard_row {
+  position: relative;
+  isolation: isolate;
   display: grid;
   grid-template-columns: 2.75rem minmax(0, 1.2fr) minmax(0, 1.25fr) minmax(
       0,
@@ -150,7 +152,18 @@ useSeoMeta({
   gap: var(--gap_small) var(--gap_medium);
   align-items: center;
   padding-block: 0.875rem;
+  padding-inline: var(--gap_small);
   border-top: 1px solid #dfcbbb;
+}
+
+.leaderboard_row:focus-within {
+  background-color: rgb(47 16 104 / 5%);
+}
+
+@media (hover: hover) {
+  .leaderboard_row:hover {
+    background-color: rgb(47 16 104 / 5%);
+  }
 }
 
 .baker_rank {
@@ -178,6 +191,13 @@ useSeoMeta({
   font-weight: 700;
 }
 
+.baker_name::after {
+  position: absolute;
+  z-index: 1;
+  inset: 0;
+  content: "";
+}
+
 .baker_location {
   display: block;
   margin-top: 0.2rem;
@@ -186,6 +206,8 @@ useSeoMeta({
 }
 
 .baker_badges {
+  position: relative;
+  z-index: 2;
   display: flex;
   flex-wrap: wrap;
   align-items: center;

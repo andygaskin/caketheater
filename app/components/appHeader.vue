@@ -125,23 +125,20 @@ const closePopover = (whichPopover: string) => {
       >
         <ul>
           <li>
-            <NuxtLink to="/tiers/leaderboard" @click="closeMenuPopovers">
-              Leaderboard
-            </NuxtLink>
-          </li>
-          <li>
             <NuxtLink to="/tiers/popular" @click="closeMenuPopovers">
               Popular
             </NuxtLink>
           </li>
+
           <li>
-            <button
-              type="button"
-              aria-haspopup="dialog"
-              @click="showComingSoon('Latest additions')"
-            >
+            <NuxtLink to="/tiers/latest" @click="closeMenuPopovers">
               Latest additions
-            </button>
+            </NuxtLink>
+          </li>
+          <li>
+            <NuxtLink to="/tiers/leaderboard" @click="closeMenuPopovers">
+              Baker Leaderboard
+            </NuxtLink>
           </li>
         </ul>
       </div>
@@ -425,88 +422,105 @@ const closePopover = (whichPopover: string) => {
   position-area: bottom span-right;
   corner-shape: squircle;
 
-  transition: all 0.1s;
   border-top: 1px solid rgb(202, 91, 204);
   /* border-left: 1px solid rgb(220, 150, 221); */
 
+  grid-template-columns: repeat(var(--menu-columns, 1), 1fr);
+  gap: var(--gap_medium);
+
+  @media (prefers-reduced-motion: no-preference) {
+    opacity: 0;
+    transform: translateY(-6px);
+    transition-property: opacity, transform, display, overlay;
+    transition-duration: 150ms;
+    transition-timing-function: ease-out;
+    transition-behavior: allow-discrete;
+  }
+
   &:popover-open {
     display: grid;
-    grid-template-columns: repeat(var(--menu-columns, 1), 1fr);
-    gap: var(--gap_medium);
-    /* transform: translateY(0); */
 
-    /* @starting-style {
-      opacity: 0;
-      transform: translateY(-15px);
-    } */
+    @media (prefers-reduced-motion: no-preference) {
+      opacity: 1;
+      transform: translateY(0);
+      transition-duration: 210ms;
+    }
+  }
 
-    ul {
-      list-style: none;
-      padding-left: 0;
-      margin-top: var(--gap_small);
-      margin-bottom: var(--gap_medium);
-      color: #231f20;
-      width: 100%;
-      background: #fff;
-      border-radius: 10px;
-      padding: 15px;
-      box-shadow:
-        inset 0.6px 1.1px 1.9px #0000001a,
-        inset 2px 2px 31px #0000001f;
+  ul {
+    list-style: none;
+    padding-left: 0;
+    margin-top: var(--gap_small);
+    margin-bottom: var(--gap_medium);
+    color: #231f20;
+    width: 100%;
+    background: #fff;
+    border-radius: 10px;
+    padding: 15px;
+    box-shadow:
+      inset 0.6px 1.1px 1.9px #0000001a,
+      inset 2px 2px 31px #0000001f;
+  }
+
+  li {
+    opacity: 0.5;
+    animation: fade_in 0.2s ease-out forwards;
+    animation-delay: calc(sibling-index() * 50ms);
+
+    font-size: 1.2rem;
+    font-family: var(--primary-font);
+    font-weight: 500;
+  }
+
+  button {
+    background: none;
+    border: 0;
+    cursor: pointer;
+    font: inherit;
+    text-align: left;
+  }
+
+  a,
+  button {
+    width: 100%;
+    text-decoration: none;
+    color: rgb(146, 13, 146);
+    border-radius: 16px;
+    outline: 2px solid transparent;
+    padding: 10px;
+    display: flex;
+    align-items: center;
+    align-content: center;
+
+    @media (prefers-reduced-motion: no-preference) {
+      transition:
+        background-color 70ms ease-out,
+        color 70ms ease-out,
+        outline-color 70ms ease-out,
+        box-shadow 70ms ease-out;
     }
 
-    li {
-      opacity: 0.5;
-      animation: fade_in 0.2s ease-out forwards;
-      animation-delay: calc(sibling-index() * 50ms);
-
-      font-size: 1.2rem;
-      font-family: var(--primary-font);
-      font-weight: 500;
-    }
-
-    button {
-      background: none;
-      border: 0;
-      cursor: pointer;
-      font: inherit;
-      text-align: left;
-    }
-
-    a,
-    button {
-      width: 100%;
-      text-decoration: none;
-      color: rgb(146, 13, 146);
-      border-radius: 16px;
-      outline: 2px solid transparent;
-      padding: 10px;
-      display: flex;
-      align-items: center;
-      align-content: center;
-
-      @media (prefers-reduced-motion: no-preference) {
-        transition:
-          background-color 70ms ease-out,
-          color 70ms ease-out,
-          outline-color 70ms ease-out,
-          box-shadow 70ms ease-out;
-      }
-
-      &:hover,
-      &:focus-visible {
-        background-color: #ffec9c;
-        color: #503516;
-        outline-color: #fff;
-        box-shadow: 0 3px 7px #35231f45;
-        transition-duration: 0s;
-      }
+    &:hover,
+    &:focus-visible {
+      background-color: #ffec9c;
+      color: #503516;
+      outline-color: #fff;
+      box-shadow: 0 3px 7px #35231f45;
+      transition-duration: 0s;
     }
   }
 }
 
 .menu_dropdown_cakes {
   --menu-columns: 4;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  @starting-style {
+    .menu_dropdown:popover-open {
+      transform: translateY(-6px);
+    }
+  }
 }
 
 @keyframes fade_in {

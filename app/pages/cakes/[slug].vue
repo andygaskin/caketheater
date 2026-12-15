@@ -48,7 +48,7 @@ const publicDescription = computed(
 
 useSeoMeta({
   title: () =>
-    cake.value ? `${cake.value.title} — Cake Theater` : "Cake — Cake Theater",
+    cake.value ? `${cake.value.title} - Cake Theater` : "Cake - Cake Theater",
 
   description: () => publicDescription.value?.slice(0, 160),
 });
