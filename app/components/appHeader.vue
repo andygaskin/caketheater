@@ -9,10 +9,17 @@ defineProps<{
 const bulb_clicks = ref<number[]>([]);
 const comingSoonVisible = ref(false);
 const comingSoonTitle = ref("");
+const route = useRoute();
+const tierLinks = [
+  { to: "/tiers/popular", label: "Popular" },
+  { to: "/tiers/latest", label: "Latest additions" },
+  { to: "/tiers/leaderboard", label: "Baker Leaderboard" },
+];
 
 const closeMenuPopovers = () => {
   closePopover("menu_dropdown");
   closePopover("menu_dropdown_tiers");
+  closePopover("menu_dropdown_mobile");
 };
 
 const showComingSoon = (title: string) => {
@@ -45,12 +52,25 @@ const closePopover = (whichPopover: string) => {
   const popover = document.getElementById(whichPopover) as HTMLElement | null;
   popover?.hidePopover();
 };
+
+let mobileMenuBreakpoint: MediaQueryList | undefined;
+
+onMounted(() => {
+  mobileMenuBreakpoint = window.matchMedia("(width <= 1100px)");
+  mobileMenuBreakpoint.addEventListener("change", closeMenuPopovers);
+});
+
+onBeforeUnmount(() => {
+  mobileMenuBreakpoint?.removeEventListener("change", closeMenuPopovers);
+});
+
+watch(() => route.path, closeMenuPopovers);
 </script>
 
 <template>
   <header class="site-header">
     <!--menu-->
-    <nav>
+    <nav class="main_nav" aria-label="Main navigation">
       <div class="menu_item_holder">
         <div class="menu_group">
           <button
@@ -69,7 +89,7 @@ const closePopover = (whichPopover: string) => {
           </button>
         </div>
 
-        <NuxtLink to="/" class="logo"
+        <NuxtLink to="/" class="logo" @click="closeMenuPopovers"
           ><img
             src="@/assets/images/logo.webp"
             alt="Cake Theater logo"
@@ -94,6 +114,14 @@ const closePopover = (whichPopover: string) => {
             Market
           </button>
         </div>
+        <button
+          type="button"
+          class="mobile_menu_toggle"
+          aria-label="Main menu"
+          popovertarget="menu_dropdown_mobile"
+        >
+          <i class="pi pi-bars" aria-hidden="true" />
+        </button>
       </div>
       <div
         id="menu_dropdown"
@@ -124,23 +152,54 @@ const closePopover = (whichPopover: string) => {
         class="menu_dropdown"
       >
         <ul>
-          <li>
-            <NuxtLink to="/tiers/popular" @click="closeMenuPopovers">
-              Popular
-            </NuxtLink>
-          </li>
-
-          <li>
-            <NuxtLink to="/tiers/latest" @click="closeMenuPopovers">
-              Latest additions
-            </NuxtLink>
-          </li>
-          <li>
-            <NuxtLink to="/tiers/leaderboard" @click="closeMenuPopovers">
-              Baker Leaderboard
+          <li v-for="link in tierLinks" :key="link.to">
+            <NuxtLink :to="link.to" @click="closeMenuPopovers">
+              {{ link.label }}
             </NuxtLink>
           </li>
         </ul>
+      </div>
+      <div
+        id="menu_dropdown_mobile"
+        class="menu_dropdown menu_dropdown_mobile"
+        popover
+      >
+        <details>
+          <summary>Cakes</summary>
+          <details v-for="category in categoryMenu" :key="category.slug">
+            <summary>{{ category.name }}</summary>
+            <ul>
+              <li v-for="item in category.children" :key="item.slug">
+                <NuxtLink
+                  :to="`/categories/${item.slug}`"
+                  @click="closeMenuPopovers"
+                >
+                  {{ item.name }}
+                </NuxtLink>
+              </li>
+            </ul>
+          </details>
+        </details>
+        <details>
+          <summary>Tiers</summary>
+          <ul>
+            <li v-for="link in tierLinks" :key="link.to">
+              <NuxtLink :to="link.to" @click="closeMenuPopovers">
+                {{ link.label }}
+              </NuxtLink>
+            </li>
+          </ul>
+        </details>
+        <NuxtLink to="/directory" @click="closeMenuPopovers">
+          Baker Directory
+        </NuxtLink>
+        <button
+          type="button"
+          aria-haspopup="dialog"
+          @click="showComingSoon('Market')"
+        >
+          Market
+        </button>
       </div>
     </nav>
 
@@ -515,6 +574,112 @@ const closePopover = (whichPopover: string) => {
   --menu-columns: 4;
 }
 
+.mobile_menu_toggle,
+.menu_dropdown_mobile:popover-open {
+  display: none;
+}
+
+@media (width <= 1100px) {
+  .main_nav {
+    width: 100%;
+  }
+
+  .menu_item_holder {
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    align-items: center;
+    anchor-name: --mobile-menu-row;
+  }
+
+  .menu_group {
+    display: none;
+  }
+
+  .logo {
+    grid-column: 2;
+    grid-row: 1;
+    margin-inline: 0;
+  }
+
+  .logo img {
+    display: block;
+    width: clamp(9rem, 48vw, 15rem);
+    height: auto;
+  }
+
+  .mobile_menu_toggle {
+    display: grid;
+    grid-column: 3;
+    grid-row: 1;
+    place-items: center;
+    justify-self: end;
+    width: 44px;
+    height: 44px;
+    padding: 0;
+    border: 1px solid #dbc7fe99;
+    border-radius: 12px;
+    background: #211638b3;
+    color: #fff;
+    cursor: pointer;
+  }
+
+  .mobile_menu_toggle i {
+    font-size: 1.25rem;
+  }
+
+  .mobile_menu_toggle:focus-visible,
+  .menu_dropdown_mobile summary:focus-visible {
+    outline: 2px solid #a466c7;
+    outline-offset: 2px;
+  }
+
+  .menu_dropdown_mobile {
+    position-anchor: --mobile-menu-row;
+    position-area: bottom;
+    justify-self: end;
+    width: min(24rem, calc(100vw - 2rem));
+    max-height: min(32rem, 65dvh);
+    margin: 0.5rem 0 0;
+    padding: 0.75rem;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    border-radius: 16px;
+    color: #4c235d;
+    gap: 0.25rem;
+
+    &:popover-open {
+      display: grid;
+    }
+
+    details details {
+      margin-inline-start: 0.75rem;
+    }
+
+    summary,
+    a,
+    button {
+      min-height: 44px;
+      padding: 0.625rem 0.75rem;
+    }
+
+    summary {
+      color: rgb(146, 13, 146);
+      cursor: pointer;
+    }
+
+    ul {
+      margin: 0 0 0.25rem;
+      padding: 0.25rem;
+    }
+
+    li {
+      animation: none;
+      opacity: 1;
+      font-size: 1rem;
+    }
+  }
+}
+
 @media (prefers-reduced-motion: no-preference) {
   @starting-style {
     .menu_dropdown:popover-open {
@@ -556,11 +721,6 @@ const closePopover = (whichPopover: string) => {
 
 .tagline {
   margin-top: var(--gap_xsmall);
-
-  @media (width<650px) {
-    flex-direction: column;
-    margin-top: var(--gap_medium);
-  }
 }
 
 .text_holder {
@@ -599,6 +759,10 @@ const closePopover = (whichPopover: string) => {
   justify-content: center;
   flex-direction: column;
   padding: var(--gap_large);
+
+  @media (width <= 1100px) {
+    padding-inline: 1rem;
+  }
 }
 
 h1 {
@@ -621,6 +785,28 @@ h2 {
   margin: 0;
   padding: 0;
 }
+
+@media (width < 650px) {
+  .text_holder h1 {
+    max-inline-size: 18ch;
+    margin: 0 auto;
+    font-size: clamp(1.625rem, 7vw, 2.25rem);
+    line-height: 1.12;
+    text-wrap: balance;
+  }
+
+  .tagline {
+    flex-direction: column;
+    gap: var(--gap_xsmall);
+    margin-top: 0.75rem;
+  }
+
+  .tagline h2 {
+    font-size: clamp(1.0625rem, 4.5vw, 1.375rem);
+    line-height: 1.25;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .bulb {
     animation: none;

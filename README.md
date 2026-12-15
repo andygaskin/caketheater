@@ -77,9 +77,10 @@ Check out the [deployment documentation](https://nuxt.com/docs/getting-started/d
 ## Static deployment with client-rendered categories, cake details, and profiles
 
 Run `npm run generate` and deploy the contents of `.output/public`, including
-`200.html`. The homepage and contact page are prerendered. Category listings, cake
-details, baker profiles, the leaderboard, and Popular fetch data in the browser from the live
-PHP API. `npm run dev` uses local mocks and does not require PHP/MySQL.
+`200.html`. The homepage, contact page, and Latest Additions are prerendered.
+Category listings, cake details, baker profiles, the leaderboard, and Popular
+fetch data in the browser from the live PHP API. `npm run dev` uses local mocks
+and does not require PHP/MySQL.
 
 The Old Blog Archive is prerendered from `app/data/blog-archive.json`. Edit the
 headline or body in that file, or delete the whole article object to remove a post.
@@ -126,8 +127,8 @@ RewriteRule ^ - [L]
 
 Old generated category and cake detail directories can be removed when deploying
 this change; the rules above take precedence over those directories.
-Keep the PHP API and uploaded cake images on the server. Only the static homepage
-requires regeneration to include new cakes.
+Keep the PHP API and uploaded cake images on the server. Regenerate the static
+homepage and Latest Additions to pick up changes to their cake listings.
 
 Deploy `200.html`, `index.html`, and the entire `_nuxt` directory from the same
 `npm run generate` output. Upload new hashed assets before replacing HTML, and
@@ -144,8 +145,9 @@ Latest sorts by creation date. Both use the cake ID to break ties.
 Category URLs are `/categories/birthday`, `/categories/birthday/page/2`,
 `/categories/birthday/latest`, and `/categories/birthday/latest/page/2`.
 Check these with direct visits, refresh, Back/Forward, sorting, and pagination.
-Development uses the existing mock collection, reversed for Latest because it has
-no timestamps or scores; production uses database sorting and counts.
+Development uses the mock collection and sorts Latest by the sampled creation
+dates and cake IDs. Popular uses the fixture order in development. Production uses
+database sorting and counts.
 
 After deployment, check a direct cake URL, refresh it, navigate from the
 homepage, and try an unknown slug. Also check that an API failure shows a retry
@@ -167,6 +169,12 @@ so the import cannot overwrite new views.
 Deploy `public/api/popular.php` with the generated frontend and the `/tiers/popular`
 rewrite. Popular uses the existing `cake_views_daily` table and includes today and
 the previous 27 UTC dates. Check both the Tiers menu link and a direct visit.
+
+Deploy `public/api/latest.php` before running `npm run generate`. The build fetches
+up to ten active cakes from active accounts by creation date, newest first, and
+writes the gallery to `tiers/latest/index.html`. Remove `latest` from any existing
+`/tiers` rewrite to `/200.html` so Apache serves the generated page. Regenerate
+and redeploy the page when the lineup changes.
 
 Deploy `public/api/baker-profile.php` and the updated `public/api/cake-detail.php`
 with the frontend and the `/profile` rewrite. Profile URLs use `accounts.username`.

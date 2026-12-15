@@ -32,7 +32,20 @@ body {
 .page-background {
   display: flow-root;
   padding-bottom: var(--gap_xlarge);
+  position: relative;
+  isolation: isolate;
+}
+
+.page-background::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
   background: url("@/assets/images/bg7.webp") center top / cover no-repeat;
+  /* background: url("@/assets/images/bg_winter.webp") center top / cover no-repeat;
+  filter: blur(3px); */
+  clip-path: inset(0);
 }
 
 .skip-link {
