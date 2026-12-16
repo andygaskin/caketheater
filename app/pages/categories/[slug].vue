@@ -74,6 +74,8 @@ useSeoMeta({
 
 <template>
   <div class="page">
+    <MobileBackLink to="/cakes" label="Back to Cake Categories" />
+
     <div class="sort_holder">
       Sort by:
       <SelectButton

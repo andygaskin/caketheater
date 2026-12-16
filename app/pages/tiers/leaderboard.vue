@@ -26,6 +26,8 @@ useSeoMeta({
 
 <template>
   <div class="leaderboard">
+    <MobileBackLink to="/tiers" label="Back to Tiers" />
+
     <header class="leaderboard_title">
       <h1>Leaderboard</h1>
     </header>

@@ -94,7 +94,9 @@ export default defineNuxtConfig({
     "/": { prerender: true },
     "/categories/**": { ssr: false, prerender: false },
     "/contact": { prerender: true },
+    "/cakes": { ssr: true, prerender: true },
     "/blog-archive": { prerender: true },
+    "/tiers": { prerender: true },
     "/tiers/latest": { prerender: true },
     // Apache serves /200.html for these URLs; the browser fetches the data.
     "/cakes/**": { ssr: false, prerender: false },

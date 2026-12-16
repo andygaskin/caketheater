@@ -16,11 +16,13 @@ const emit = defineEmits<{ retry: [] }>();
 
 <template>
   <div class="tier_gallery">
-    <header class="tier_gallery_title">
+    <MobileBackLink to="/tiers" label="Back to Tiers" />
+
+    <header class="textured-page-title">
       <h1>{{ title }}</h1>
     </header>
 
-    <div class="lamplit-parchment tier_gallery_content">
+    <div class="lamplit-parchment textured-page-content">
       <slot />
 
       <p v-if="status === 'pending' || status === 'idle'" role="status">
@@ -57,23 +59,6 @@ const emit = defineEmits<{ retry: [] }>();
 <style scoped>
 .tier_gallery {
   font-family: var(--primary-font);
-}
-
-.tier_gallery_title {
-  padding: var(--gap_medium);
-  border-radius: 10px 10px 0 0;
-  background: var(--secondary-color) url("@/assets/images/blue_fabric.webp");
-  color: #fff;
-}
-
-.tier_gallery_title h1 {
-  font-size: clamp(2rem, 5vw, 3rem);
-}
-
-.tier_gallery_content {
-  padding: clamp(1rem, 4vw, var(--gap_large));
-  border-start-start-radius: 0;
-  border-start-end-radius: 0;
 }
 
 .tier_gallery_cakes {

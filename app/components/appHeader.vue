@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { categoryMenu } from "@/constants/categories";
+import { tierLinks } from "@/constants/tiers";
 import Dialog from "primevue/dialog";
 
 defineProps<{
@@ -10,11 +11,6 @@ const bulb_clicks = ref<number[]>([]);
 const comingSoonVisible = ref(false);
 const comingSoonTitle = ref("");
 const route = useRoute();
-const tierLinks = [
-  { to: "/tiers/popular", label: "Popular" },
-  { to: "/tiers/latest", label: "Latest additions" },
-  { to: "/tiers/leaderboard", label: "Baker Leaderboard" },
-];
 
 const closeMenuPopovers = () => {
   closePopover("menu_dropdown");
@@ -164,32 +160,8 @@ watch(() => route.path, closeMenuPopovers);
         class="menu_dropdown menu_dropdown_mobile"
         popover
       >
-        <details>
-          <summary>Cakes</summary>
-          <details v-for="category in categoryMenu" :key="category.slug">
-            <summary>{{ category.name }}</summary>
-            <ul>
-              <li v-for="item in category.children" :key="item.slug">
-                <NuxtLink
-                  :to="`/categories/${item.slug}`"
-                  @click="closeMenuPopovers"
-                >
-                  {{ item.name }}
-                </NuxtLink>
-              </li>
-            </ul>
-          </details>
-        </details>
-        <details>
-          <summary>Tiers</summary>
-          <ul>
-            <li v-for="link in tierLinks" :key="link.to">
-              <NuxtLink :to="link.to" @click="closeMenuPopovers">
-                {{ link.label }}
-              </NuxtLink>
-            </li>
-          </ul>
-        </details>
+        <NuxtLink to="/cakes" @click="closeMenuPopovers">Cakes</NuxtLink>
+        <NuxtLink to="/tiers" @click="closeMenuPopovers">Tiers</NuxtLink>
         <NuxtLink to="/directory" @click="closeMenuPopovers">
           Baker Directory
         </NuxtLink>
@@ -627,8 +599,7 @@ watch(() => route.path, closeMenuPopovers);
     font-size: 1.25rem;
   }
 
-  .mobile_menu_toggle:focus-visible,
-  .menu_dropdown_mobile summary:focus-visible {
+  .mobile_menu_toggle:focus-visible {
     outline: 2px solid #a466c7;
     outline-offset: 2px;
   }
@@ -651,31 +622,10 @@ watch(() => route.path, closeMenuPopovers);
       display: grid;
     }
 
-    details details {
-      margin-inline-start: 0.75rem;
-    }
-
-    summary,
     a,
     button {
       min-height: 44px;
       padding: 0.625rem 0.75rem;
-    }
-
-    summary {
-      color: rgb(146, 13, 146);
-      cursor: pointer;
-    }
-
-    ul {
-      margin: 0 0 0.25rem;
-      padding: 0.25rem;
-    }
-
-    li {
-      animation: none;
-      opacity: 1;
-      font-size: 1rem;
     }
   }
 }

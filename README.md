@@ -77,7 +77,8 @@ Check out the [deployment documentation](https://nuxt.com/docs/getting-started/d
 ## Static deployment with client-rendered categories, cake details, and profiles
 
 Run `npm run generate` and deploy the contents of `.output/public`, including
-`200.html`. The homepage, contact page, and Latest Additions are prerendered.
+`200.html`. The homepage, Cakes and Tiers indexes, contact page, and Latest
+Additions are prerendered.
 Category listings, cake details, baker profiles, the leaderboard, and Popular
 fetch data in the browser from the live PHP API. `npm run dev` uses local mocks
 and does not require PHP/MySQL.
@@ -99,8 +100,9 @@ The static `public/sitemap.xml` includes the archive index, which links to each 
 Merge the rules in `deploy/apache-routes.conf` into the document-root `.htaccess`
 for both hostnames. Place the `www` rule before any HTTPS redirect in the same
 ruleset so `http://www.caketheater.com/` can reach the HTTPS bare domain in one
-step. Run the `/cakes` redirect and CSR fallbacks before the existing-directory
-check to keep stale prerendered directories from overriding the CSR routes.
+step. Remove the temporary `/cakes` redirect so Apache can serve
+`cakes/index.html`. Run the CSR fallbacks before the existing-directory check
+to keep stale prerendered directories from overriding the CSR routes.
 
 ```apache
 RewriteEngine On
@@ -108,7 +110,6 @@ RewriteCond %{HTTP_HOST} ^www\.caketheater\.com\.?(:[0-9]+)?$ [NC]
 RewriteCond %{THE_REQUEST} \s(/[^?\s]*)
 RewriteRule ^ https://caketheater.com%1 [R=301,L,NE]
 
-RewriteRule ^cakes/?$ / [R=302,L]
 RewriteRule ^cake/([^/]+)/?$ /cakes/$1/ [R=301,L]
 
 # Serve the shared Nuxt app for direct visits to client-rendered routes.
