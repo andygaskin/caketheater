@@ -172,7 +172,7 @@ onBeforeUnmount(() => clearInterval(pollTimer));
   <section class="batch-admin" aria-labelledby="batch-heading">
     <header class="batch-bar">
       <h1 id="batch-heading">Cake summaries</h1>
-      <button v-if="authorized" type="button" :disabled="!!busy" @click="sign('logout')">Sign out</button>
+      <button v-if="authorized" type="button" :disabled="!!busy" @click="sign('logout')">Log Out</button>
     </header>
 
     <p v-if="error" class="batch-error" role="alert">{{ error }}</p>
@@ -181,7 +181,7 @@ onBeforeUnmount(() => clearInterval(pollTimer));
     <form v-if="accessChecked && !authorized" class="batch-login" @submit.prevent="sign('login')">
       <label for="batch-passphrase">Admin passphrase</label>
       <input id="batch-passphrase" v-model="passphrase" type="password" autocomplete="current-password" required>
-      <button type="submit" :disabled="!!busy">{{ busy === 'login' ? 'Signing in…' : 'Sign in' }}</button>
+      <button type="submit" :disabled="!!busy">{{ busy === 'login' ? 'Logging in…' : 'Log In' }}</button>
     </form>
     <p v-else-if="!accessChecked && !error" role="status">Checking access…</p>
     <button v-else-if="!accessChecked" type="button" @click="checkAccess">Retry</button>

@@ -298,7 +298,7 @@ if ($action === 'login') {
 }
 
 if (!ct_summary_is_admin($secretHash)) {
-    ct_json(['error' => 'Sign in to use the summary tools.'], 401);
+    ct_json(['error' => 'Log in to use the summary tools.'], 401);
 }
 if ($action === 'logout') {
     ct_summary_start_session();

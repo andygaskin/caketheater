@@ -22,7 +22,10 @@ try {
         ct_json(['profile' => null, 'error' => 'Baker not found.'], 404);
     }
 
-    $cakes = $db->execute_query("
+    // The local database can serve profiles before cakes and images are imported.
+    $localDevelopment = PHP_SAPI === 'cli-server'
+        && in_array($_SERVER['REMOTE_ADDR'] ?? '', ['127.0.0.1', '::1'], true);
+    $cakes = $localDevelopment ? [] : $db->execute_query("
         SELECT c.slug, c.title, (
             SELECT ci.filename
             FROM cake_images ci
@@ -36,6 +39,8 @@ try {
     ", [(int)$account['ID']])->fetch_all(MYSQLI_ASSOC);
 
     unset($account['ID']);
+    $account['description'] ??= '';
+    $account['specialization'] ??= '';
     ct_json(['profile' => $account, 'cakes' => $cakes]);
 } catch (mysqli_sql_exception $e) {
     ct_json(['profile' => null, 'error' => 'Unable to load this profile.'], 500);

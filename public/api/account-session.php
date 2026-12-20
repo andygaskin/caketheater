@@ -10,7 +10,7 @@ header('Cache-Control: no-store');
 
 // The first login flow is for local development with the loopback PHP server.
 if (PHP_SAPI !== 'cli-server' || !in_array($_SERVER['REMOTE_ADDR'] ?? '', ['127.0.0.1', '::1'], true)) {
-    ct_json(['error' => 'Account sign-in is coming soon.'], 503);
+    ct_json(['error' => 'Account login is coming soon.'], 503);
 }
 
 function ct_account_start_session(): void
@@ -49,14 +49,47 @@ function ct_account_end_session(): void
     ]);
 }
 
+function ct_account_details(mysqli $db, int $id): ?array
+{
+    $row = $db->execute_query(
+        'SELECT username, display_name, coins, country, organization, description, specialization
+         FROM accounts WHERE ID = ? AND active = 1',
+        [$id]
+    )->fetch_assoc();
+    if (!$row) {
+        return null;
+    }
+
+    // The local login database can contain just the accounts table.
+    $badges = null;
+    try {
+        $badges = (int)$db->execute_query(
+            "SELECT COUNT(*) FROM accounts_badges WHERE account_id = ? AND active = 'Y'",
+            [$id]
+        )->fetch_row()[0];
+    } catch (mysqli_sql_exception $error) {
+        if (!in_array($error->getCode(), [1142, 1146], true)) {
+            throw $error;
+        }
+    }
+
+    return [
+        'username' => $row['username'],
+        'displayName' => $row['display_name'],
+        'coins' => (int)$row['coins'],
+        'badges' => $badges,
+        'country' => $row['country'],
+        'organization' => $row['organization'],
+        'description' => $row['description'],
+        'specialization' => $row['specialization'],
+    ];
+}
+
 function ct_account_payload(?array $account): array
 {
     $_SESSION['csrf_token'] ??= bin2hex(random_bytes(32));
     return [
-        'account' => $account === null ? null : [
-            'username' => $account['username'],
-            'displayName' => $account['display_name'],
-        ],
+        'account' => $account,
         'csrfToken' => $_SESSION['csrf_token'],
     ];
 }
@@ -69,10 +102,7 @@ try {
             if (isset($_SESSION['account_id'])) {
                 if (($_SESSION['expires_at'] ?? 0) > time()) {
                     require_once __DIR__ . '/_db.php';
-                    $account = ct_db()->execute_query(
-                        'SELECT username, display_name FROM accounts WHERE ID = ? AND active = 1',
-                        [$_SESSION['account_id']]
-                    )->fetch_assoc();
+                    $account = ct_account_details(ct_db(), $_SESSION['account_id']);
                 }
                 if ($account === null) {
                     $_SESSION = [];
@@ -115,11 +145,15 @@ try {
             require_once __DIR__ . '/_db.php';
             $db = ct_db();
             $account = $db->execute_query(
-                'SELECT ID, username, display_name, password FROM accounts WHERE username = ? AND active = 1',
+                'SELECT ID, password FROM accounts WHERE username = ? AND active = 1',
                 [$username]
             )->fetch_assoc();
             if ($account === null || !str_starts_with($account['password'], '$argon2id$') ||
                 !password_verify($password, $account['password'])) {
+                ct_json(['error' => 'The username or password is incorrect.'], 401);
+            }
+            $details = ct_account_details($db, (int)$account['ID']);
+            if ($details === null) {
                 ct_json(['error' => 'The username or password is incorrect.'], 401);
             }
             if (!session_regenerate_id(true)) {
@@ -133,7 +167,7 @@ try {
                 'account_id' => (int)$account['ID'],
                 'expires_at' => time() + CT_ACCOUNT_SESSION_LIFETIME,
             ];
-            ct_json(ct_account_payload($account));
+            ct_json(ct_account_payload($details));
 
         default:
             header('Allow: GET, POST');
@@ -141,5 +175,5 @@ try {
     }
 } catch (Throwable $error) {
     error_log('Cake Theater account session failed: ' . get_class($error) . ' (' . $error->getCode() . ')');
-    ct_json(['error' => 'Account sign-in is temporarily unavailable.'], 500);
+    ct_json(['error' => 'Account login is temporarily unavailable.'], 500);
 }

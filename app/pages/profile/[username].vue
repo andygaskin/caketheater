@@ -6,6 +6,7 @@ import Chip from "primevue/chip";
 const route = useRoute();
 const router = useRouter();
 const username = computed(() => String(route.params.username || ""));
+const localDevelopment = import.meta.dev;
 const { data, pending, status, error, refresh } = await useAsyncData(
   () => `baker-profile:${username.value}`,
   () => fetchBakerProfile(username.value),
@@ -100,7 +101,7 @@ useHead(() => ({
               </NuxtLink>
             </li>
           </ul>
-          <p v-else>No cakes yet.</p>
+          <p v-else>{{ localDevelopment ? "Submitted cakes aren’t loaded locally yet." : "No cakes yet." }}</p>
         </section>
       </div>
     </div>

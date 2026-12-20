@@ -11,6 +11,12 @@ const blogImageFiles = readdirSync(
   .filter((entry) => entry.isFile() && /^news\d+(?:_large)?\.jpg$/.test(entry.name))
   .map((entry) => entry.name);
 
+const localPhpRoutes = new Set([
+  "/api/account-session.php",
+  "/api/baker-directory.php",
+  "/api/baker-profile.php",
+]);
+
 export default defineNuxtConfig({
   compatibilityDate: "2025-07-15",
   appConfig: { blogImageFiles },
@@ -20,12 +26,12 @@ export default defineNuxtConfig({
       const url = getRequestURL(event);
       // The standalone PHP files under public must never be served as source.
       const path = new URL(decodeURIComponent(url.pathname), url.origin).pathname.toLowerCase();
-      if (path === "/api/account-session.php") {
+      if (localPhpRoutes.has(path)) {
         const ip = getRequestIP(event) ?? "";
         if (!["127.0.0.1", "::1", "::ffff:127.0.0.1"].includes(ip)) {
           throw createError({ statusCode: 403 });
         }
-        return proxyRequest(event, `http://127.0.0.1:8080/api/account-session.php${url.search}`);
+        return proxyRequest(event, `http://127.0.0.1:8081${path}${url.search}`);
       }
       if (path.startsWith("/api/") && path.includes(".php")) {
         throw createError({ statusCode: 404 });
@@ -113,6 +119,8 @@ export default defineNuxtConfig({
     "/categories/**": { ssr: false, prerender: false },
     "/contact": { prerender: true },
     "/login": { prerender: true },
+    "/logged-out": { prerender: true },
+    "/submit-cake": { prerender: true },
     "/cakes": { ssr: true, prerender: true },
     "/blog-archive": { prerender: true },
     "/tiers": { prerender: true },

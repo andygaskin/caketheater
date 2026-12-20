@@ -1,93 +1,57 @@
 <script setup lang="ts">
 useHead({ title: "Log In - Cake Theater" });
 
-type Account = { username: string; displayName: string };
-type AccountSession = { account: Account | null; csrfToken: string };
-
-const endpoint = "/api/account-session.php";
 const loginEnabled = import.meta.dev;
-const session = ref<AccountSession>();
+const route = useRoute();
+const submittingCake = computed(() => route.query.next === "submit-cake");
+const { session, busy, errorMessage, loadSession, sign } = useAccountSession();
 const username = ref("");
 const password = ref("");
-const busy = ref(false);
-const errorMessage = ref("");
 
-async function loadSession() {
-  busy.value = true;
-  errorMessage.value = "";
-  try {
-    session.value = await $fetch<AccountSession>(endpoint);
-  } catch {
-    errorMessage.value = "Account sign-in is unavailable right now.";
-  } finally {
-    busy.value = false;
-  }
+async function logIn() {
+  const success = await sign({
+    username: username.value,
+    password: password.value,
+  });
+  password.value = "";
+  if (success) username.value = "";
+  if (success && submittingCake.value) await navigateTo("/submit-cake");
 }
-
-async function sign(action: "login" | "logout") {
-  if (busy.value || !session.value) return;
-  busy.value = true;
-  errorMessage.value = "";
-  try {
-    const result = await $fetch<AccountSession>(endpoint, {
-      method: "POST",
-      headers: { "X-CT-CSRF-Token": session.value.csrfToken },
-      body:
-        action === "login"
-          ? { action, username: username.value, password: password.value }
-          : { action },
-    });
-    if (action === "logout") {
-      session.value = undefined;
-      await loadSession();
-    } else {
-      session.value = result;
-    }
-  } catch (error) {
-    const response = error as {
-      statusCode?: number;
-      data?: { error?: string };
-    };
-    errorMessage.value =
-      response.statusCode === 401
-        ? "The username or password is incorrect."
-        : response.data?.error || "Something went wrong. Please try again.";
-  } finally {
-    password.value = "";
-    busy.value = false;
-  }
-}
-
-if (loginEnabled) onMounted(loadSession);
 </script>
 
 <template>
   <section class="lamplit-parchment body_text login-panel">
     <h1>Log In</h1>
-    <p>
+    <ClientOnly>
+      <p v-if="submittingCake && !session?.account">
+        {{
+          loginEnabled
+            ? "You’ll need to log in to submit a cake 😳"
+            : "Cake submissions will reopen once bakers can log in."
+        }}
+      </p>
+    </ClientOnly>
+    <p v-if="!loginEnabled">
       We’re planning to bring Cake Theater accounts back! We’ll share
-      instructions when sign-in is ready. (It's currently not ready-- your old
-      login will not work.)
+      instructions when you can log in again. (It's currently not ready-- your
+      old login will not work.)
     </p>
     <template v-if="loginEnabled">
       <p v-if="errorMessage" role="alert">{{ errorMessage }}</p>
       <div v-if="session?.account" class="login-fields">
         <p>
-          Signed in as
+          Logged in as
           <strong>{{
             session.account.displayName || session.account.username
           }}</strong
           >.
         </p>
-        <button type="button" :disabled="busy" @click="sign('logout')">
-          Log Out
-        </button>
+        <NuxtLink v-if="submittingCake" to="/submit-cake"
+          >Continue to Submit a Cake</NuxtLink
+        >
+        <button type="button" :disabled="busy" @click="sign()">Log Out</button>
       </div>
-      <form
-        v-else-if="session"
-        class="login-fields"
-        @submit.prevent="sign('login')"
-      >
+      <form v-else-if="session" class="login-fields" @submit.prevent="logIn">
         <label for="login-username">Username</label>
         <input
           id="login-username"
@@ -106,10 +70,10 @@ if (loginEnabled) onMounted(loadSession);
           required
         />
         <button type="submit" :disabled="busy">
-          {{ busy ? "Signing in…" : "Log In" }}
+          {{ busy ? "Logging in…" : "Log In" }}
         </button>
       </form>
-      <p v-else-if="!errorMessage" role="status">Checking sign-in status…</p>
+      <p v-else-if="!errorMessage" role="status">Checking login status…</p>
       <button v-else type="button" :disabled="busy" @click="loadSession">
         Try Again
       </button>
