@@ -191,4 +191,22 @@ body {
   z-index: 1;
 }
 
+.textured-page-title {
+  padding: var(--gap_medium);
+  border-radius: 10px 10px 0 0;
+  background: var(--secondary-color) url("@/assets/images/blue_fabric.webp");
+  color: #fff;
+  font-family: var(--primary-font);
+}
+
+.textured-page-title h1 {
+  font-size: clamp(2rem, 5vw, 3rem);
+}
+
+.textured-page-content {
+  padding: clamp(1rem, 4vw, var(--gap_large));
+  border-start-start-radius: 0;
+  border-start-end-radius: 0;
+}
+
 /*END page setup*/

@@ -65,6 +65,10 @@ watch(() => route.path, closeMenuPopovers);
 
 <template>
   <header class="site-header">
+    <NuxtLink to="/login" class="login_link" @click="closeMenuPopovers">
+      Log In
+    </NuxtLink>
+
     <!--menu-->
     <nav class="main_nav" aria-label="Main navigation">
       <div class="menu_item_holder">
@@ -709,9 +713,31 @@ watch(() => route.path, closeMenuPopovers);
   justify-content: center;
   flex-direction: column;
   padding: var(--gap_large);
+  padding-block-start: var(--gap_xsmall);
 
   @media (width <= 1100px) {
     padding-inline: 1rem;
+  }
+}
+
+.login_link {
+  align-self: flex-end;
+  padding: var(--gap_xsmall) var(--gap_small);
+  border-radius: 5px;
+  color: #fff;
+  font-family: var(--primary-font);
+  line-height: 1.25;
+  text-decoration: none;
+  text-shadow: 1px 1px 1px rgba(0, 0, 0, 0.418);
+
+  &:hover,
+  &:focus-visible {
+    background: rgba(255, 255, 255, 0.123);
+    text-decoration: underline;
+  }
+
+  &:focus-visible {
+    outline: 2px solid #dbc7fe;
   }
 }
 

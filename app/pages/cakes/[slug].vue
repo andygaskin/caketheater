@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import Image from "primevue/image";
 import { fetchCakeDetail, recordCakeView } from "@/services/cakeDetails";
 import { countryName } from "@/utils/country";
 
@@ -45,6 +46,26 @@ const bakerDescription = computed(() => cake.value?.description?.trim() || "");
 const publicDescription = computed(
   () => bakerDescription.value || cake.value?.summary?.trim(),
 );
+
+function useMediumPreview(event: Event, filename: string) {
+  const image = event.currentTarget as HTMLImageElement;
+  const mediumSrc = `/cake_images/${filename}_medium.jpg`;
+  if (image.getAttribute("src") !== mediumSrc) {
+    image.src = mediumSrc;
+  }
+}
+
+function sizePhotoPreview(event: Event) {
+  const image = event.currentTarget as HTMLImageElement;
+  image.style.setProperty(
+    "--cake-photo-ratio",
+    String(image.naturalWidth / image.naturalHeight),
+  );
+}
+
+function focusPhotoButton(id: number) {
+  document.getElementById(`cake-photo-${id}`)?.focus({ preventScroll: true });
+}
 
 useSeoMeta({
   title: () =>
@@ -133,12 +154,37 @@ useSeoMeta({
             >
               <div v-if="cake.images.length">
                 <div v-for="img in cake.images" :key="img.id">
-                  <img
-                    class="cake_image"
+                  <Image
+                    class="cake_photo"
+                    image-class="cake_image"
                     :src="`/cake_images/${img.filename}_medium.jpg`"
                     :alt="img.description || cake.title"
                     loading="lazy"
-                  />
+                    preview
+                    :preview-button-props="{
+                      id: `cake-photo-${img.id}`,
+                      'aria-label': `Enlarge photo: ${img.description || cake.title}`,
+                    }"
+                    :pt="{
+                      mask: {
+                        'aria-label': 'Cake photo preview',
+                        style: { '--px-mask-background': 'rgba(0, 0, 0, 0.86)' },
+                      },
+                    }"
+                    @hide="focusPhotoButton(img.id)"
+                  >
+                    <template #original="preview">
+                      <img
+                        :class="[preview.class, 'cake_photo_preview']"
+                        :style="preview.style"
+                        :src="`/cake_images/${img.filename}_large.jpg`"
+                        :alt="img.description || cake.title"
+                        @click="preview.previewCallback"
+                        @load="sizePhotoPreview"
+                        @error="useMediumPreview($event, img.filename)"
+                      />
+                    </template>
+                  </Image>
                 </div>
               </div>
               <div>
@@ -354,19 +400,54 @@ h1 {
   }
 }
 
-.cake_image {
-  /* max-width: 300px; */
-  border: 1px solid var(--color_border);
-  border-radius: 28px;
-  corner-shape: squircle;
-  box-shadow: var(--box_shadow);
-  border: 1px solid var(--primary-color);
+.cake_photo {
+  max-width: 100%;
   margin-bottom: var(--gap_medium);
-  content-visibility: auto;
 
   @media (width<1000px) {
     width: 100%;
   }
+}
+
+.cake_photo :deep(.cake_image) {
+  max-width: 100%;
+  height: auto;
+  border-radius: 28px;
+  corner-shape: squircle;
+  box-shadow: var(--box_shadow);
+  border: 1px solid var(--primary-color);
+
+  @media (width<1000px) {
+    width: 100%;
+  }
+}
+
+.cake_photo :deep(.p-image-preview-mask) {
+  border-radius: 28px;
+  cursor: pointer;
+}
+
+.cake_photo :deep(.p-image-preview-mask:hover),
+.cake_photo :deep(.p-image-preview-mask:focus-visible) {
+  background: transparent;
+}
+
+.cake_photo :deep(.p-image-preview-icon) {
+  display: none;
+}
+
+.cake_photo :deep(.p-image-preview-mask:focus-visible) {
+  outline: 2px solid currentColor;
+  outline-offset: -4px;
+}
+
+.cake_photo_preview {
+  display: block;
+  width: min(
+    calc(100vw - 1rem),
+    calc((100dvh - 6rem) * var(--cake-photo-ratio, 1))
+  );
+  height: auto;
 }
 
 .cake_holder {

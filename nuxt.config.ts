@@ -1,6 +1,7 @@
 // https://nuxt.com/docs/api/configuration/nuxt-config
 import { readdirSync } from "node:fs";
 import Aura from "@primeuix/themes/aura";
+import { createError, defineEventHandler, getRequestIP, getRequestURL, proxyRequest } from "h3";
 import blogArchive from "./app/data/blog-archive.json";
 
 const blogImageFiles = readdirSync(
@@ -14,6 +15,23 @@ export default defineNuxtConfig({
   compatibilityDate: "2025-07-15",
   appConfig: { blogImageFiles },
   devtools: { enabled: true },
+  devServerHandlers: [{
+    handler: defineEventHandler((event) => {
+      const url = getRequestURL(event);
+      // The standalone PHP files under public must never be served as source.
+      const path = new URL(decodeURIComponent(url.pathname), url.origin).pathname.toLowerCase();
+      if (path === "/api/account-session.php") {
+        const ip = getRequestIP(event) ?? "";
+        if (!["127.0.0.1", "::1", "::ffff:127.0.0.1"].includes(ip)) {
+          throw createError({ statusCode: 403 });
+        }
+        return proxyRequest(event, `http://127.0.0.1:8080/api/account-session.php${url.search}`);
+      }
+      if (path.startsWith("/api/") && path.includes(".php")) {
+        throw createError({ statusCode: 404 });
+      }
+    }),
+  }],
   nitro: {
     // The static build ships the PHP endpoints. Apache uses its own credentials.
     ignore: ["**/api/_db.php", "**/api/_summary-secrets.php"],
@@ -94,6 +112,7 @@ export default defineNuxtConfig({
     "/": { prerender: true },
     "/categories/**": { ssr: false, prerender: false },
     "/contact": { prerender: true },
+    "/login": { prerender: true },
     "/cakes": { ssr: true, prerender: true },
     "/blog-archive": { prerender: true },
     "/tiers": { prerender: true },
