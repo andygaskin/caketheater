@@ -11,11 +11,13 @@ const bulb_clicks = ref<number[]>([]);
 const comingSoonVisible = ref(false);
 const comingSoonTitle = ref("");
 const route = useRoute();
+const { account, busy, errorMessage, sign } = useAccountSession();
 
 const closeMenuPopovers = () => {
   closePopover("menu_dropdown");
   closePopover("menu_dropdown_tiers");
   closePopover("menu_dropdown_mobile");
+  closePopover("account_dropdown");
 };
 
 const showComingSoon = (title: string) => {
@@ -65,9 +67,87 @@ watch(() => route.path, closeMenuPopovers);
 
 <template>
   <header class="site-header">
-    <NuxtLink to="/login" class="login_link" @click="closeMenuPopovers">
-      Log In
-    </NuxtLink>
+    <div class="account_actions">
+      <NuxtLink
+        class="submit_cake"
+        :to="account ? '/submit-cake' : '/login?next=submit-cake'"
+        @click="closeMenuPopovers"
+      >
+        Submit a Cake <i class="pi pi-plus" aria-hidden="true" />
+      </NuxtLink>
+      <NuxtLink
+        v-if="!account"
+        to="/login"
+        class="login_link"
+        @click="closeMenuPopovers"
+      >
+        Log In
+      </NuxtLink>
+      <template v-else>
+        <button
+          type="button"
+          class="login_link"
+          popovertarget="account_dropdown"
+        >
+          <span>{{ account.displayName || account.username }}</span>
+          <i class="pi pi-chevron-down" aria-hidden="true" />
+        </button>
+        <div
+          id="account_dropdown"
+          popover
+          class="menu_dropdown account_dropdown"
+        >
+          <div class="account_counts">
+            <button
+              type="button"
+              aria-haspopup="dialog"
+              @click="showComingSoon('Coins')"
+            >
+              <img class="coin_icon" src="@/assets/images/coin.png" alt="" />
+              <strong>{{ account.coins }}</strong> Coins
+            </button>
+            <NuxtLink
+              :to="{
+                name: 'profile-username',
+                params: { username: account.username },
+              }"
+              @click="closeMenuPopovers"
+            >
+              <i class="pi pi-trophy" aria-hidden="true" />
+              <strong>{{ account.badges ?? "—" }}</strong> Badges
+            </NuxtLink>
+          </div>
+          <button
+            type="button"
+            aria-haspopup="dialog"
+            @click="showComingSoon('Cakes')"
+          >
+            Cakes
+          </button>
+          <button
+            type="button"
+            aria-haspopup="dialog"
+            @click="showComingSoon('Account Settings')"
+          >
+            Account Settings
+          </button>
+          <NuxtLink
+            :to="{
+              name: 'profile-username',
+              params: { username: account.username },
+            }"
+            @click="closeMenuPopovers"
+          >
+            View Profile
+          </NuxtLink>
+          <hr />
+          <button type="button" :disabled="busy" @click="sign()">
+            Log Out
+          </button>
+          <p v-if="errorMessage" role="alert">{{ errorMessage }}</p>
+        </div>
+      </template>
+    </div>
 
     <!--menu-->
     <nav class="main_nav" aria-label="Main navigation">
@@ -585,10 +665,10 @@ watch(() => route.path, closeMenuPopovers);
 
   .mobile_menu_toggle {
     display: grid;
-    grid-column: 3;
+    grid-column: 1;
     grid-row: 1;
     place-items: center;
-    justify-self: end;
+    justify-self: start;
     width: 44px;
     height: 44px;
     padding: 0;
@@ -611,7 +691,7 @@ watch(() => route.path, closeMenuPopovers);
   .menu_dropdown_mobile {
     position-anchor: --mobile-menu-row;
     position-area: bottom;
-    justify-self: end;
+    justify-self: start;
     width: min(24rem, calc(100vw - 2rem));
     max-height: min(32rem, 65dvh);
     margin: 0.5rem 0 0;
@@ -720,8 +800,104 @@ watch(() => route.path, closeMenuPopovers);
   }
 }
 
-.login_link {
+.account_actions {
   align-self: flex-end;
+  display: flex;
+  align-items: center;
+  gap: clamp(0.25rem, 2vw, 1rem);
+  max-width: 100%;
+  margin-block: var(--gap_xsmall) var(--gap_small);
+  font-family: var(--primary-font);
+}
+
+.submit_cake,
+.login_link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 44px;
+  white-space: nowrap;
+  text-decoration: none;
+}
+
+.submit_cake {
+  background: #ffdc76;
+  color: #432150;
+  padding: 0.5rem clamp(0.65rem, 2vw, 1rem);
+  border-radius: 2rem;
+  font-weight: 700;
+  box-shadow:
+    inset 0 -2px #d99836,
+    0 2px 5px #15051a55;
+
+  &:hover,
+  &:focus-visible {
+    background: #ffec9c;
+    outline: 2px solid white;
+  }
+
+  i {
+    font-size: 0.85rem;
+    font-weight: bold;
+  }
+}
+
+.account_dropdown {
+  position-anchor: --account-toggle;
+  position-area: bottom span-left;
+  @supports not (position-area: bottom) {
+    inset: 3.75rem 1rem auto auto;
+  }
+  justify-self: end;
+  width: min(18rem, calc(100vw - 2rem));
+  margin: 0.5rem 0 0;
+  max-height: 75dvh;
+  overflow-y: auto;
+  gap: 0.25rem;
+  padding: 0.75rem;
+  border-radius: 1rem;
+  color: #4c235d;
+
+  a,
+  button {
+    min-height: 44px;
+  }
+
+  hr {
+    width: 100%;
+    border: 0;
+    border-top: 1px solid #dacbdf;
+    margin: 0.25rem 0;
+  }
+}
+
+.account_counts {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.5rem;
+  background: white;
+  border-radius: 1rem;
+
+  a,
+  button {
+    flex-direction: column;
+    justify-content: center;
+    gap: 0.25rem;
+  }
+
+  i {
+    color: #996008;
+    font-size: 1.25rem;
+  }
+}
+
+.login_link {
+  anchor-name: --account-toggle;
+  background: transparent;
+  border: 0;
+  font-size: 1rem;
+  min-width: 0;
+  cursor: pointer;
   padding: var(--gap_xsmall) var(--gap_small);
   border-radius: 5px;
   color: #fff;
@@ -729,6 +905,15 @@ watch(() => route.path, closeMenuPopovers);
   line-height: 1.25;
   text-decoration: none;
   text-shadow: 1px 1px 1px rgba(0, 0, 0, 0.418);
+
+  span {
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  i {
+    font-size: 0.75rem;
+  }
 
   &:hover,
   &:focus-visible {
