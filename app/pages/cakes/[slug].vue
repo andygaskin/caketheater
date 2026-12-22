@@ -40,11 +40,9 @@ if (import.meta.client && !import.meta.dev) {
   );
 }
 
-// The reactive async-data key also fetches again when the slug changes.
 const notFound = computed(() => error.value?.statusCode === 404);
-const bakerDescription = computed(() => cake.value?.description?.trim() || "");
 const publicDescription = computed(
-  () => bakerDescription.value || cake.value?.summary?.trim(),
+  () => cake.value?.description.trim() || cake.value?.summary.trim(),
 );
 
 function useMediumPreview(event: Event, filename: string) {
@@ -73,19 +71,6 @@ useSeoMeta({
 
   description: () => publicDescription.value?.slice(0, 160),
 });
-
-//If I want to preload the first image
-// useHead(() => ({
-//   link: cake.value?.images?.[0]
-//     ? [
-//         {
-//           rel: "preload",
-//           as: "image",
-//           href: `/cakes/${cake.value.images[0].filename}.jpg`,
-//         },
-//       ]
-//     : [],
-// }));
 </script>
 
 <template>
@@ -97,15 +82,15 @@ useSeoMeta({
             <h1>{{ cake.title }}</h1>
             <p>
               <NuxtLink
-                v-if="cake.baker.username"
+                v-if="cake.baker.slug"
                 class="baker_link"
                 :to="{
-                  name: 'profile-username',
-                  params: { username: cake.baker.username },
+                  name: 'profile-slug',
+                  params: { slug: cake.baker.slug },
                 }"
               >
                 <strong>{{
-                  cake.baker.displayName || cake.baker.username
+                  cake.baker.displayName || cake.baker.slug
                 }}</strong>
               </NuxtLink>
               <strong v-else>{{ cake.baker.displayName }}</strong>
@@ -189,7 +174,6 @@ useSeoMeta({
               </div>
               <div>
                 <div v-if="publicDescription" class="body_text">
-                  <!-- <p v-if="!bakerDescription"><strong>Cake Theater's take</strong></p> -->
                   {{ publicDescription }}
                   <hr />
                 </div>

@@ -1,5 +1,3 @@
-import cakeDetailMock from "@/mock/cakeDetailsMock.json";
-
 export type CakeDetailApiResponse = {
   cake: {
     id: number;
@@ -12,7 +10,7 @@ export type CakeDetailApiResponse = {
     baker: {
       display_name: string;
       country: string;
-      username?: string;
+      slug?: string;
     };
     images: {
       id: number;
@@ -50,7 +48,7 @@ export type CakeDetail = {
   baker: {
     displayName: string;
     country: string;
-    username?: string;
+    slug?: string;
   };
   images: {
     id: number;
@@ -89,7 +87,7 @@ function normalizeCake(
     baker: {
       displayName: apiCake.baker.display_name,
       country: apiCake.baker.country,
-      username: apiCake.baker.username,
+      slug: apiCake.baker.slug,
     },
     images: apiCake.images.map((img) => ({
       id: img.id,
@@ -116,12 +114,9 @@ function normalizeCake(
 }
 
 export async function fetchCakeDetail(slug: string): Promise<CakeDetail> {
-  const data: CakeDetailApiResponse = import.meta.dev
-    ? (cakeDetailMock as CakeDetailApiResponse)
-    : await $fetch<CakeDetailApiResponse>(
-        "/api/cake-detail.php",
-        { query: { slug } },
-      );
+  const data = await $fetch<CakeDetailApiResponse>("/api/cake-detail.php", {
+    query: { slug },
+  });
 
   if (!data.cake) {
     throw createError({

@@ -108,8 +108,8 @@ watch(() => route.path, closeMenuPopovers);
             </button>
             <NuxtLink
               :to="{
-                name: 'profile-username',
-                params: { username: account.username },
+                name: 'profile-slug',
+                params: { slug: account.slug },
               }"
               @click="closeMenuPopovers"
             >
@@ -133,8 +133,8 @@ watch(() => route.path, closeMenuPopovers);
           </button>
           <NuxtLink
             :to="{
-              name: 'profile-username',
-              params: { username: account.username },
+              name: 'profile-slug',
+              params: { slug: account.slug },
             }"
             @click="closeMenuPopovers"
           >

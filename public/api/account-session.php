@@ -52,7 +52,7 @@ function ct_account_end_session(): void
 function ct_account_details(mysqli $db, int $id): ?array
 {
     $row = $db->execute_query(
-        'SELECT username, display_name, coins, country, organization, description, specialization
+        'SELECT username, slug, display_name, coins, country, organization, description, specialization
          FROM accounts WHERE ID = ? AND active = 1',
         [$id]
     )->fetch_assoc();
@@ -75,6 +75,7 @@ function ct_account_details(mysqli $db, int $id): ?array
 
     return [
         'username' => $row['username'],
+        'slug' => $row['slug'],
         'displayName' => $row['display_name'],
         'coins' => (int)$row['coins'],
         'badges' => $badges,

@@ -95,13 +95,13 @@ useSeoMeta({
         >
           <h2 :id="country.id">{{ country.name }}</h2>
           <ul class="baker_list">
-            <li v-for="baker in country.bakers" :key="baker.username">
+            <li v-for="baker in country.bakers" :key="baker.slug">
               <NuxtLink
                 class="baker_entry"
                 :class="{ premium_entry: baker.premium }"
                 :to="{
-                  name: 'profile-username',
-                  params: { username: baker.username },
+                  name: 'profile-slug',
+                  params: { slug: baker.slug },
                 }"
               >
                 <span class="baker_heading">

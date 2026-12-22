@@ -1,5 +1,5 @@
 type DirectoryBaker = {
-  username: string;
+  slug: string;
   name: string;
   country: string;
   city: string;

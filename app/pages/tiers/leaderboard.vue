@@ -56,7 +56,7 @@ useSeoMeta({
       <ol v-else class="leaderboard_list" role="list">
         <li
           v-for="(baker, index) in bakers"
-          :key="baker.username"
+          :key="baker.slug"
           class="leaderboard_row"
         >
           <span class="baker_rank">
@@ -67,8 +67,8 @@ useSeoMeta({
             <NuxtLink
               class="baker_name"
               :to="{
-                name: 'profile-username',
-                params: { username: baker.username },
+                name: 'profile-slug',
+                params: { slug: baker.slug },
               }"
             >
               {{ baker.name }}

@@ -1,5 +1,6 @@
 type Account = {
   username: string;
+  slug: string;
   displayName: string;
   coins: number;
   badges: number | null;

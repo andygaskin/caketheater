@@ -5,17 +5,28 @@ import Chip from "primevue/chip";
 
 const route = useRoute();
 const router = useRouter();
-const username = computed(() => String(route.params.username || ""));
-const localDevelopment = import.meta.dev;
+const slug = computed(() => String(route.params.slug || ""));
 const { data, pending, status, error, refresh } = await useAsyncData(
-  () => `baker-profile:${username.value}`,
-  () => fetchBakerProfile(username.value),
+  () => `baker-profile:${slug.value}`,
+  async () => {
+    const requestedSlug = slug.value;
+    return { requestedSlug, ...await fetchBakerProfile(requestedSlug) };
+  },
   { server: false, lazy: true },
 );
 
 const profile = computed(() => data.value?.profile);
+watch(data, (result) => {
+  if (!result || result.requestedSlug !== slug.value || result.profile.slug === slug.value) return;
+  void router.replace({
+    name: "profile-slug",
+    params: { slug: result.profile.slug },
+    query: route.query,
+    hash: route.hash,
+  });
+}, { immediate: true });
 const displayName = computed(
-  () => profile.value?.display_name.trim() || profile.value?.username,
+  () => profile.value?.display_name.trim() || profile.value?.slug,
 );
 const specialties = computed(() => {
   const items = (profile.value?.specialization ?? "")
@@ -40,8 +51,8 @@ useHead(() => ({
     ? [{
         rel: "canonical",
         href: `https://caketheater.com${router.resolve({
-          name: "profile-username",
-          params: { username: profile.value.username },
+          name: "profile-slug",
+          params: { slug: profile.value.slug },
         }).href}`,
       }]
     : [],
@@ -101,7 +112,7 @@ useHead(() => ({
               </NuxtLink>
             </li>
           </ul>
-          <p v-else>{{ localDevelopment ? "Submitted cakes aren’t loaded locally yet." : "No cakes yet." }}</p>
+          <p v-else>No cakes yet.</p>
         </section>
       </div>
     </div>

@@ -6,12 +6,12 @@ const { account } = useAccountSession();
 <template>
   <section class="lamplit-parchment body_text logout-panel">
     <template v-if="account">
-      <h1>You’re logged in.</h1>
+      <h1>You're logged in.</h1>
       <NuxtLink to="/login">Go to your account</NuxtLink>
     </template>
     <template v-else>
-      <h1>You’ve successfully logged out.</h1>
-      <p>It’s a wrap. See you next time!</p>
+      <h1>You've successfully logged out.</h1>
+      <p>That's a wrap! See you next time!</p>
       <NuxtLink class="login-button" to="/login">Log back in</NuxtLink>
     </template>
   </section>

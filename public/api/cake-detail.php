@@ -31,6 +31,7 @@ try {
             a.display_name      AS baker_display_name,
             a.country           AS baker_country,
             a.username          AS baker_username,
+            a.slug              AS baker_slug,
 
             ci.ID               AS image_id,
             ci.filename         AS image_filename,
@@ -77,6 +78,7 @@ try {
             'display_name' => (string)$first['baker_display_name'],
             'country' => (string)$first['baker_country'],
             'username' => (string)$first['baker_username'],
+            'slug' => (string)$first['baker_slug'],
         ],
         'images' => [],
         'categories' => [],
@@ -99,55 +101,29 @@ try {
     }
 
 
-    // Collect categories (group + category) for this cake
     $cake['categories'] = ct_cake_categories($db, $cake['id']);
 
-
-
-    //get this cake's comments
-
     $sqlComments = "
-  SELECT
-    cm.ID             AS comment_id,
-    cm.comment_text   AS comment_text,
-    cm.username       AS comment_username,
-    cm.created_at     AS comment_created_at,
-    cm.account_id     AS account_id,
-
-    a.display_name    AS account_display_name,
-    a.slug            AS account_slug
-  FROM comments cm
-  LEFT JOIN accounts a
-    ON a.ID = cm.account_id
-   AND a.active = 1
-  WHERE cm.cake_id = ?
-    AND cm.active = ?
-    AND cm.section_id = ?
-  ORDER BY cm.created_at ASC, cm.ID ASC
-";
-
-    $commentResult = $db->execute_query($sqlComments, [
-        $cake['id'],
-        1,
-        'cake',
-    ]);
-
-    $commentRows = $commentResult->fetch_all(MYSQLI_ASSOC);
+        SELECT cm.ID AS comment_id, cm.comment_text, cm.created_at AS comment_created_at,
+               COALESCE(a.display_name, 'Anonymous') AS author_name,
+               a.slug AS account_slug
+        FROM comments cm
+        LEFT JOIN accounts a ON a.ID = cm.account_id AND a.active = 1
+        WHERE cm.cake_id = ? AND cm.active = 1
+        ORDER BY cm.created_at ASC, cm.ID ASC
+    ";
+    $commentRows = $db->execute_query($sqlComments, [$cake['id']])
+        ->fetch_all(MYSQLI_ASSOC);
 
     $cake['comments'] = array_map(static fn(array $row) => [
         'id' => (int)$row['comment_id'],
         'body' => (string)$row['comment_text'],
         'created_at' => (string)$row['comment_created_at'],
         'author' => [
-            'display_name' => $row['account_display_name'] !== null
-                ? (string)$row['account_display_name']
-                : ((string)$row['comment_username'] ?: 'Anonymous'),
+            'display_name' => (string)$row['author_name'],
             'slug' => $row['account_slug'] !== null ? (string)$row['account_slug'] : null,
         ],
     ], $commentRows);
-
-
-
 
     ct_json(['cake' => $cake]);
 } catch (mysqli_sql_exception $e) {

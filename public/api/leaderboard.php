@@ -8,7 +8,7 @@ require_once __DIR__ . '/_json.php';
 try {
     $db = ct_db();
     $rows = $db->execute_query("
-        SELECT ranked.username, ranked.display_name, ranked.city, ranked.state,
+        SELECT ranked.username, ranked.slug, ranked.display_name, ranked.city, ranked.state,
                ranked.country, ranked.score,
                (
                    SELECT COUNT(*)
@@ -16,7 +16,7 @@ try {
                    WHERE ab.account_id = ranked.ID AND ab.active = 'Y'
                ) AS badge_count
         FROM (
-            SELECT ID, username, display_name, city, state, country, score
+            SELECT ID, username, slug, display_name, city, state, country, score
             FROM accounts
             WHERE active = 1 AND TRIM(username) <> '' AND score > 0
             ORDER BY score DESC, ID ASC
@@ -31,6 +31,7 @@ try {
         $name = trim(html_entity_decode($row['display_name'], ENT_QUOTES | ENT_HTML5, 'UTF-8'));
         $bakers[] = [
             'username' => $row['username'],
+            'slug' => $row['slug'],
             'name' => $name !== '' ? $name : $row['username'],
             'city' => trim(html_entity_decode((string)$row['city'], ENT_QUOTES | ENT_HTML5, 'UTF-8')),
             'state' => strtoupper(trim((string)$row['state'])),

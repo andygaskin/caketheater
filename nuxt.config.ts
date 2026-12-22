@@ -3,6 +3,7 @@ import { readdirSync } from "node:fs";
 import Aura from "@primeuix/themes/aura";
 import { createError, defineEventHandler, getRequestIP, getRequestURL, proxyRequest } from "h3";
 import blogArchive from "./app/data/blog-archive.json";
+import { localPhpOrigin, stopLocalPhp } from "./dev/php";
 
 const blogImageFiles = readdirSync(
   new URL("./public/blog-archive-media/blog_images/", import.meta.url),
@@ -11,10 +12,13 @@ const blogImageFiles = readdirSync(
   .filter((entry) => entry.isFile() && /^news\d+(?:_large)?\.jpg$/.test(entry.name))
   .map((entry) => entry.name);
 
+// Only these API requests may reach the local PHP server.
 const localPhpRoutes = new Set([
   "/api/account-session.php",
   "/api/baker-directory.php",
   "/api/baker-profile.php",
+  "/api/cake-detail.php",
+  "/api/leaderboard.php",
 ]);
 
 export default defineNuxtConfig({
@@ -22,7 +26,7 @@ export default defineNuxtConfig({
   appConfig: { blogImageFiles },
   devtools: { enabled: true },
   devServerHandlers: [{
-    handler: defineEventHandler((event) => {
+    handler: defineEventHandler(async (event) => {
       const url = getRequestURL(event);
       // The standalone PHP files under public must never be served as source.
       const path = new URL(decodeURIComponent(url.pathname), url.origin).pathname.toLowerCase();
@@ -31,7 +35,8 @@ export default defineNuxtConfig({
         if (!["127.0.0.1", "::1", "::ffff:127.0.0.1"].includes(ip)) {
           throw createError({ statusCode: 403 });
         }
-        return proxyRequest(event, `http://127.0.0.1:8081${path}${url.search}`);
+        const origin = await localPhpOrigin();
+        return proxyRequest(event, `${origin}${path}${url.search}`);
       }
       if (path.startsWith("/api/") && path.includes(".php")) {
         throw createError({ statusCode: 404 });
@@ -97,6 +102,7 @@ export default defineNuxtConfig({
   },
   css: ["primeicons/primeicons.css", "@/assets/css/main.css"],
   hooks: {
+    close: stopLocalPhp,
     "pages:extend"(pages) {
       // Reuse the listing component for each clean pagination/sort URL.
       const categoryPage = pages.find((page) =>

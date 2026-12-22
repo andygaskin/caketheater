@@ -1,6 +1,6 @@
 type BakerProfile = {
   profile: {
-    username: string;
+    slug: string;
     display_name: string;
     country: string;
     organization: string | null;
@@ -14,8 +14,8 @@ type BakerProfile = {
   }[];
 };
 
-export async function fetchBakerProfile(username: string): Promise<BakerProfile> {
+export async function fetchBakerProfile(slug: string): Promise<BakerProfile> {
   return await $fetch<BakerProfile>("/api/baker-profile.php", {
-    query: { username },
+    query: { slug },
   });
 }
