@@ -18,7 +18,12 @@ const localPhpRoutes = new Set([
   "/api/baker-directory.php",
   "/api/baker-profile.php",
   "/api/cake-detail.php",
+  "/api/cake-reactions.php",
+  "/api/category.php",
+  "/api/featured.php",
+  "/api/latest.php",
   "/api/leaderboard.php",
+  "/api/popular.php",
 ]);
 
 export default defineNuxtConfig({
@@ -123,6 +128,8 @@ export default defineNuxtConfig({
     // SSG ("Static Site Generation" / prerender)
     "/": { prerender: true },
     "/categories/**": { ssr: false, prerender: false },
+    "/about": { prerender: true },
+    "/advertise": { prerender: true },
     "/contact": { prerender: true },
     "/login": { prerender: true },
     "/logged-out": { prerender: true },

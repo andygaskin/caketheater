@@ -104,7 +104,8 @@ watch(() => route.path, closeMenuPopovers);
               @click="showComingSoon('Coins')"
             >
               <img class="coin_icon" src="@/assets/images/coin.png" alt="" />
-              <strong>{{ account.coins }}</strong> Coins
+              <strong>{{ account.coins }}</strong>
+              {{ account.coins === 1 ? "Coin" : "Coins" }}
             </button>
             <NuxtLink
               :to="{
@@ -876,7 +877,7 @@ watch(() => route.path, closeMenuPopovers);
   grid-template-columns: 1fr 1fr;
   gap: 0.5rem;
   background: white;
-  border-radius: 1rem;
+  border-radius: 8px;
 
   a,
   button {

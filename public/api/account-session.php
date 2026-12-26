@@ -2,36 +2,13 @@
 declare(strict_types=1);
 
 require_once __DIR__ . '/_json.php';
-
-const CT_ACCOUNT_SESSION = 'ct_account_session';
-const CT_ACCOUNT_SESSION_LIFETIME = 8 * 60 * 60;
+require_once __DIR__ . '/_account-session.php';
 
 header('Cache-Control: no-store');
 
 // The first login flow is for local development with the loopback PHP server.
-if (PHP_SAPI !== 'cli-server' || !in_array($_SERVER['REMOTE_ADDR'] ?? '', ['127.0.0.1', '::1'], true)) {
+if (!ct_account_login_enabled()) {
     ct_json(['error' => 'Account login is coming soon.'], 503);
-}
-
-function ct_account_start_session(): void
-{
-    $sessionDirectory = dirname(__DIR__, 2) . '/.data/account-sessions';
-    if (!is_dir($sessionDirectory) && !mkdir($sessionDirectory, 0700, true) && !is_dir($sessionDirectory)) {
-        throw new RuntimeException('Unable to create the account session directory.');
-    }
-    session_name(CT_ACCOUNT_SESSION);
-    if (!session_start([
-        'use_strict_mode' => 1,
-        'use_only_cookies' => 1,
-        'save_path' => $sessionDirectory,
-        'gc_maxlifetime' => CT_ACCOUNT_SESSION_LIFETIME,
-        'cookie_path' => '/api/',
-        'cookie_secure' => true,
-        'cookie_httponly' => true,
-        'cookie_samesite' => 'Lax',
-    ])) {
-        throw new RuntimeException('Unable to open the account session.');
-    }
 }
 
 function ct_account_end_session(): void
@@ -95,6 +72,42 @@ function ct_account_payload(?array $account): array
     ];
 }
 
+function ct_register_account(mysqli $db, string $username, string $password, mixed $email): int
+{
+    $email = is_string($email) ? trim($email) : '';
+    if (strlen($email) > 254 || !filter_var($email, FILTER_VALIDATE_EMAIL)) {
+        ct_json(['error' => 'Enter a valid email address up to 254 characters.'], 400);
+    }
+    if (!preg_match('/\A[a-zA-Z0-9][a-zA-Z0-9_-]{2,29}\z/', $username)) {
+        ct_json(['error' => 'Use 3–30 letters, numbers, underscores or hyphens. Start with a letter or number.'], 400);
+    }
+    if (strtolower($username) === 'anonymous') {
+        ct_json(['error' => 'Anonymous is reserved for guest comments. Choose another username.'], 400);
+    }
+    if (!preg_match('/\A.{12,128}\z/us', $password)) {
+        ct_json(['error' => 'Use 12–128 characters for your password.'], 400);
+    }
+
+    // Legacy columns are required even when a new baker has no profile yet.
+    try {
+        $db->execute_query(
+            "INSERT INTO accounts
+                (email, username, display_name, slug, password, country, description, specialization,
+                 salt, website, twitter, passcode, IP, creation_date, last_processed,
+                 notify_mailinglist, notify_comments)
+             VALUES (?, ?, ?, ?, ?, '', '', '', '', '', '', '', '', UTC_TIMESTAMP(),
+                     UTC_TIMESTAMP(), 0, 0)",
+            [$email, $username, $username, strtolower($username), password_hash($password, PASSWORD_ARGON2ID)]
+        );
+    } catch (mysqli_sql_exception $error) {
+        if ($error->getCode() !== 1062) {
+            throw $error;
+        }
+        ct_json(['error' => 'That username or email is already in use. Try another or log in.'], 409);
+    }
+    return (int)$db->insert_id;
+}
+
 try {
     switch ($_SERVER['REQUEST_METHOD'] ?? '') {
         case 'GET':
@@ -135,7 +148,8 @@ try {
 
             $username = $input['username'] ?? null;
             $password = $input['password'] ?? null;
-            if (($input['action'] ?? '') !== 'login' || !is_string($username) || !is_string($password)) {
+            $action = $input['action'] ?? '';
+            if (!in_array($action, ['login', 'signup'], true) || !is_string($username) || !is_string($password)) {
                 ct_json(['error' => 'Enter your username and password.'], 400);
             }
             $username = trim($username);
@@ -145,30 +159,58 @@ try {
 
             require_once __DIR__ . '/_db.php';
             $db = ct_db();
-            $account = $db->execute_query(
-                'SELECT ID, password FROM accounts WHERE username = ? AND active = 1',
-                [$username]
-            )->fetch_assoc();
-            if ($account === null || !str_starts_with($account['password'], '$argon2id$') ||
-                !password_verify($password, $account['password'])) {
-                ct_json(['error' => 'The username or password is incorrect.'], 401);
-            }
-            $details = ct_account_details($db, (int)$account['ID']);
-            if ($details === null) {
-                ct_json(['error' => 'The username or password is incorrect.'], 401);
+            if ($action === 'signup') {
+                if (isset($_SESSION['account_id'])) {
+                    ct_json(['error' => 'Log out before creating another account.'], 409);
+                }
+            } else {
+                $account = $db->execute_query(
+                    'SELECT ID, password FROM accounts WHERE username = ? AND active = 1',
+                    [$username]
+                )->fetch_assoc();
+                if ($account === null || !str_starts_with($account['password'], '$argon2id$') ||
+                    !password_verify($password, $account['password'])) {
+                    ct_json(['error' => 'The username or password is incorrect.'], 401);
+                }
+                $id = (int)$account['ID'];
             }
             if (!session_regenerate_id(true)) {
                 throw new RuntimeException('Unable to renew the account session.');
             }
-            $db->execute_query(
-                'UPDATE accounts SET last_login = UTC_TIMESTAMP() WHERE ID = ? AND active = 1',
-                [(int)$account['ID']]
-            );
+            $db->begin_transaction();
+            try {
+                if ($action === 'signup') {
+                    $id = ct_register_account($db, $username, $password, $input['email'] ?? null);
+                }
+                // Claim the daily coin and mark the day in one write, even across devices.
+                $db->execute_query(
+                    'UPDATE accounts SET coins = coins + 1, last_login = UTC_TIMESTAMP()
+                     WHERE ID = ? AND active = 1 AND (last_login IS NULL OR last_login < UTC_DATE())',
+                    [$id]
+                );
+                $awarded = $db->affected_rows === 1;
+                if (!$awarded) {
+                    $db->execute_query(
+                        'UPDATE accounts SET last_login = UTC_TIMESTAMP()
+                         WHERE ID = ? AND active = 1 AND last_login >= UTC_DATE()',
+                        [$id]
+                    );
+                }
+                $details = ct_account_details($db, $id);
+                if ($details === null) {
+                    $db->rollback();
+                    ct_json(['error' => 'The username or password is incorrect.'], 401);
+                }
+                $db->commit();
+            } catch (Throwable $error) {
+                $db->rollback();
+                throw $error;
+            }
             $_SESSION = [
-                'account_id' => (int)$account['ID'],
+                'account_id' => $id,
                 'expires_at' => time() + CT_ACCOUNT_SESSION_LIFETIME,
             ];
-            ct_json(ct_account_payload($details));
+            ct_json(ct_account_payload($details) + ['dailyCoinAwarded' => $awarded]);
 
         default:
             header('Allow: GET, POST');

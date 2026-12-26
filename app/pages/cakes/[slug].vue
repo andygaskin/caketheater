@@ -89,9 +89,7 @@ useSeoMeta({
                   params: { slug: cake.baker.slug },
                 }"
               >
-                <strong>{{
-                  cake.baker.displayName || cake.baker.slug
-                }}</strong>
+                <strong>{{ cake.baker.displayName || cake.baker.slug }}</strong>
               </NuxtLink>
               <strong v-else>{{ cake.baker.displayName }}</strong>
               <span v-if="cake.baker.country"
@@ -153,7 +151,9 @@ useSeoMeta({
                     :pt="{
                       mask: {
                         'aria-label': 'Cake photo preview',
-                        style: { '--px-mask-background': 'rgba(0, 0, 0, 0.86)' },
+                        style: {
+                          '--px-mask-background': 'rgba(0, 0, 0, 0.86)',
+                        },
                       },
                     }"
                     @hide="focusPhotoButton(img.id)"
@@ -178,6 +178,8 @@ useSeoMeta({
                   <hr />
                 </div>
 
+                <CakeReactions :key="cake.id" :cake-id="cake.id" />
+
                 <section class="comments" aria-labelledby="comments-heading">
                   <h2 id="comments-heading">Comments</h2>
 
@@ -188,7 +190,20 @@ useSeoMeta({
                       class="comment"
                     >
                       <p class="comment_author">
-                        {{ comment.author.displayName }}
+                        <NuxtLink
+                          v-if="
+                            comment.author.slug?.trim() &&
+                            comment.author.displayName.trim() &&
+                            comment.author.displayName.trim().toLowerCase() !== 'anonymous'
+                          "
+                          :to="{
+                            name: 'profile-slug',
+                            params: { slug: comment.author.slug },
+                          }"
+                        >
+                          {{ comment.author.displayName }}
+                        </NuxtLink>
+                        <template v-else>{{ comment.author.displayName }}</template>
                       </p>
                       <p class="comment_body">{{ comment.body }}</p>
                     </article>
@@ -210,6 +225,7 @@ useSeoMeta({
 
 .comments {
   margin-block-start: var(--gap_medium);
+  font-family: var(--primary-font);
 }
 
 .comments h2 {
@@ -235,6 +251,15 @@ useSeoMeta({
   color: #654038;
   font-size: 0.875rem;
   font-weight: 700;
+}
+
+.comment_author a {
+  color: inherit;
+  text-decoration: none;
+}
+
+.comment_author a:hover {
+  text-decoration: underline;
 }
 
 .comment_body {

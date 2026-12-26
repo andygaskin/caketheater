@@ -15,7 +15,11 @@ const endpoint = "/api/account-session.php";
 
 export function useAccountSession() {
   const router = useRouter();
-  const session = useState<AccountSession | null>("account-session", () => null);
+  const toast = useToast();
+  const session = useState<AccountSession | null>(
+    "account-session",
+    () => null,
+  );
   const busy = useState("account-busy", () => false);
   const errorMessage = useState("account-error", () => "");
   const account = computed(() => session.value?.account);
@@ -34,21 +38,42 @@ export function useAccountSession() {
     }
   }
 
-  async function sign(credentials?: { username: string; password: string }) {
+  async function sign(credentials?: { username: string; password: string; email?: string }) {
     if (busy.value || !session.value) return false;
     busy.value = true;
     errorMessage.value = "";
     try {
-      const result = await $fetch<AccountSession>(endpoint, {
+      const { dailyCoinAwarded, ...result } = await $fetch<
+        AccountSession & { dailyCoinAwarded?: boolean }
+      >(endpoint, {
         method: "POST",
         headers: { "X-CT-CSRF-Token": session.value.csrfToken },
-        body: credentials ? { action: "login", ...credentials } : { action: "logout" },
+        body: credentials
+          ? { action: credentials.email === undefined ? "login" : "signup", ...credentials }
+          : { action: "logout" },
       });
       session.value = credentials ? result : null;
+
+      if (dailyCoinAwarded && result.account) {
+        const { displayName, username } = result.account;
+
+        // Show a toast notification for the daily coin reward
+        toast.add({
+          styleClass: "daily-coin-toast",
+          severity: "success",
+          summary: "A tiny deposit (1 coin) was added to your account!",
+          detail: `Thanks for logging in today, ${displayName || username}!`,
+          life: 12000,
+        });
+      }
     } catch (error) {
-      const response = error as { statusCode?: number; data?: { error?: string } };
+      const response = error as {
+        statusCode?: number;
+        data?: { error?: string };
+      };
       if (response.statusCode === 403) session.value = null;
-      errorMessage.value = response.data?.error || "Something went wrong. Please try again.";
+      errorMessage.value =
+        response.data?.error || "Something went wrong. Please try again.";
       return false;
     } finally {
       busy.value = false;

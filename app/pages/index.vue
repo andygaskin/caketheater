@@ -4,7 +4,9 @@
 // });
 import { fetchFeatured } from "~/services/featured";
 
-const { data, pending, error } = await useAsyncData("featured", fetchFeatured);
+const { data, pending, error } = await useAsyncData("featured", fetchFeatured, {
+  server: !import.meta.dev,
+});
 const featuredCakes = computed(() => data.value?.slice(0, 4) ?? []);
 
 useHead({

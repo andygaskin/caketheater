@@ -10,7 +10,19 @@
     <loc>https://caketheater.com/tiers/</loc>
   </url>
   <url>
+    <loc>https://caketheater.com/tiers/popular</loc>
+  </url>
+  <url>
+    <loc>https://caketheater.com/tiers/latest/</loc>
+  </url>
+  <url>
+    <loc>https://caketheater.com/tiers/leaderboard</loc>
+  </url>
+  <url>
     <loc>https://caketheater.com/directory</loc>
+  </url>
+  <url>
+    <loc>https://caketheater.com/advertise/</loc>
   </url>
   <url>
     <loc>https://caketheater.com/contact/</loc>

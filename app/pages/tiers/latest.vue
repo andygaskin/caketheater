@@ -4,6 +4,7 @@ import { fetchLatestCakes } from "@/services/tierCakes";
 const { data, error, status, refresh } = await useAsyncData(
   "latest-cakes",
   fetchLatestCakes,
+  { server: !import.meta.dev },
 );
 
 if (import.meta.prerender && error.value) {

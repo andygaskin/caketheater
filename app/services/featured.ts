@@ -1,5 +1,3 @@
-import featuredMock from "@/mock/featured.json";
-
 export type FeaturedCake = {
   slug: string;
   title: string;
@@ -8,11 +6,7 @@ export type FeaturedCake = {
 };
 
 export async function fetchFeatured(): Promise<FeaturedCake[]> {
-  if (import.meta.dev) {
-    return featuredMock as FeaturedCake[];
-  }
-
   return await $fetch<FeaturedCake[]>(
-    "https://caketheater.com/api/featured.php",
+    import.meta.dev ? "/api/featured.php" : "https://caketheater.com/api/featured.php",
   );
 }

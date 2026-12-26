@@ -12,7 +12,9 @@ function startPhp() {
     windowsHide: true,
     stdio: ["ignore", "ignore", "pipe"],
   });
-  const stop = () => { child.kill(); };
+  const stop = () => {
+    child.kill();
+  };
   process.once("exit", stop);
   const origin = new Promise<string>((resolve, reject) => {
     const timeout = setTimeout(() => {
@@ -21,7 +23,9 @@ function startPhp() {
     }, 10000);
     const lines = createInterface({ input: child.stderr });
     lines.on("line", (line) => {
-      const match = line.match(/Development Server \((http:\/\/127\.0\.0\.1:\d+)\) started/);
+      const match = line.match(
+        /Development Server \((http:\/\/127\.0\.0\.1:\d+)\) started/,
+      );
       if (match) {
         clearTimeout(timeout);
         resolve(match[1]!);

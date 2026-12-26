@@ -72,6 +72,12 @@ async function logIn() {
         <button type="submit" :disabled="busy">
           {{ busy ? "Logging in…" : "Log In" }}
         </button>
+        <p>
+          New to Cake Theater?
+          <NuxtLink :to="submittingCake ? '/signup?next=submit-cake' : '/signup'">
+            Sign up
+          </NuxtLink>
+        </p>
       </form>
       <p v-else-if="!errorMessage" role="status">Checking login status…</p>
       <button v-else type="button" :disabled="busy" @click="loadSession">

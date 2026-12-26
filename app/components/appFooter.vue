@@ -6,7 +6,10 @@ import basementImage from "~/assets/images/basement1.webp";
   <footer class="site-footer">
     <div class="footer-details">
       <div>
-        About CT <i class="pi pi-circle-fill" aria-hidden="true"></i>
+        <NuxtLink to="/about">About Cake Theater</NuxtLink>
+        <i class="pi pi-circle-fill" aria-hidden="true"></i>
+        <NuxtLink to="/advertise">Advertise</NuxtLink>
+        <i class="pi pi-circle-fill" aria-hidden="true"></i>
         <NuxtLink to="/contact">Contact</NuxtLink>
       </div>
       <div>&copy;{{ new Date().getFullYear() }} Cake Theater</div>
