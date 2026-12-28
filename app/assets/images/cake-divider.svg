@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 132 24" fill="#956b48">
+  <g id="vine">
+    <path d="M0 11.5 Q14 11.5 27 12 Q14 12.5 0 12.5Z"/>
+    <circle cx="30" cy="12" r="1.5"/>
+    <path d="M34 12 C43 12 46 3 40 3 C35 3 35 9 39 8
+             M34 12 C46 12 51 23 42 21 C38 20 39 16 42 16
+             M34 12 C46 12 49 4 59 12 C49 20 46 12 34 12"
+          fill="none" stroke="#956b48" stroke-width="1.2" stroke-linecap="round"/>
+    <path d="M58 8 Q50 8 48 2 Q55 2 58 8 M58 16 Q50 16 48 22 Q55 22 58 16"/>
+  </g>
+  <use href="#vine" transform="translate(132 0) scale(-1 1)"/>
+  <path fill-rule="evenodd" d="M66 1 Q67 8 73 12 Q67 16 66 23 Q65 16 59 12 Q65 8 66 1Z
+                              M66 7 L69.5 12 66 17 62.5 12Z"/>
+</svg>

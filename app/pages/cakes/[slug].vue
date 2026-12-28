@@ -76,29 +76,39 @@ useSeoMeta({
 <template>
   <div class="page">
     <div class="detail_holder">
-      <div class="title_container">
-        <div class="title">
-          <div v-if="cake && !pending && !error">
-            <h1>{{ cake.title }}</h1>
-            <p>
-              <NuxtLink
-                v-if="cake.baker.slug"
-                class="baker_link"
-                :to="{
-                  name: 'profile-slug',
-                  params: { slug: cake.baker.slug },
-                }"
-              >
-                <strong>{{ cake.baker.displayName || cake.baker.slug }}</strong>
-              </NuxtLink>
-              <strong v-else>{{ cake.baker.displayName }}</strong>
-              <span v-if="cake.baker.country"
-                >&nbsp;({{ countryName(cake?.baker.country, "en") }})</span
-              >
-            </p>
-          </div>
-        </div>
-      </div>
+      <template v-if="cake && !pending && !error">
+        <h1>{{ cake.title }}</h1>
+        <ul v-if="cake.categories?.length" class="tags">
+          <li
+            v-for="category in cake.categories"
+            :key="`${category.group}:${category.slug}`"
+          >
+            <NuxtLink :to="`/categories/${category.slug}`">
+              {{ category.name }}
+            </NuxtLink>
+          </li>
+        </ul>
+        <aside class="cake_meta">
+          <i class="baker_avatar pi pi-user" aria-hidden="true"></i>
+          <p>
+            <NuxtLink
+              v-if="cake.baker.slug"
+              class="baker_link"
+              :to="{
+                name: 'profile-slug',
+                params: { slug: cake.baker.slug },
+              }"
+            >
+              {{ cake.baker.displayName || cake.baker.slug }}
+            </NuxtLink>
+            <strong v-else>{{ cake.baker.displayName }}</strong>
+            <br />
+            <span v-if="cake.baker.country">{{
+              countryName(cake?.baker.country, "en")
+            }}</span>
+          </p>
+        </aside>
+      </template>
       <!--Main cake-->
       <div class="lamplit-parchment">
         <div class="lamplit__bg" aria-hidden="true"></div>
@@ -120,17 +130,6 @@ useSeoMeta({
           </div>
 
           <div v-else-if="cake">
-            <ul class="tags">
-              <li
-                v-for="category in cake.categories"
-                :key="`${category.group}:${category.slug}`"
-              >
-                <NuxtLink :to="`/categories/${category.slug}`">
-                  {{ category.name }}
-                </NuxtLink>
-              </li>
-            </ul>
-
             <section
               v-if="cake.images.length || publicDescription"
               :class="{ cake_holder: cake.images.length }"
@@ -175,7 +174,7 @@ useSeoMeta({
               <div>
                 <div v-if="publicDescription" class="body_text">
                   {{ publicDescription }}
-                  <hr />
+                  <hr class="cake_divider" />
                 </div>
 
                 <CakeReactions :key="cake.id" :cake-id="cake.id" />
@@ -194,7 +193,8 @@ useSeoMeta({
                           v-if="
                             comment.author.slug?.trim() &&
                             comment.author.displayName.trim() &&
-                            comment.author.displayName.trim().toLowerCase() !== 'anonymous'
+                            comment.author.displayName.trim().toLowerCase() !==
+                              'anonymous'
                           "
                           :to="{
                             name: 'profile-slug',
@@ -203,7 +203,9 @@ useSeoMeta({
                         >
                           {{ comment.author.displayName }}
                         </NuxtLink>
-                        <template v-else>{{ comment.author.displayName }}</template>
+                        <template v-else>{{
+                          comment.author.displayName
+                        }}</template>
                       </p>
                       <p class="comment_body">{{ comment.body }}</p>
                     </article>
@@ -219,8 +221,25 @@ useSeoMeta({
   </div>
 </template>
 <style scoped>
-.baker_link {
+.baker_link,
+.cake_meta p strong {
   color: inherit;
+  font-size: 1.25rem;
+}
+
+.cake_divider {
+  height: 24px;
+  margin: 0.75rem 0;
+  border: 0;
+  background:
+    url("@/assets/images/cake-divider.svg") center,
+    linear-gradient(to right, transparent, #956b48) left center,
+    linear-gradient(to left, transparent, #956b48) right center;
+  background-size:
+    min(100%, 132px) 24px,
+    calc(50% - 66px) 1px,
+    calc(50% - 66px) 1px;
+  background-repeat: no-repeat;
 }
 
 .comments {
@@ -269,14 +288,14 @@ useSeoMeta({
 }
 
 .tags {
+  grid-column: 1 / -1;
   list-style: none;
   padding: 0;
   margin: 0;
   display: flex;
   flex-wrap: wrap;
   gap: var(--gap_small);
-  margin-bottom: 10px;
-  margin-top: 10px;
+  margin-bottom: var(--gap_medium);
 }
 
 .tags li {
@@ -285,88 +304,94 @@ useSeoMeta({
 }
 
 .tags li a {
-  width: auto;
-  border: 1px solid rgb(134, 36, 163);
-  border-radius: 5px;
+  border: 1px solid rgb(255 237 205 / 35%);
+  border-radius: 0.6rem;
   font-size: 0.9rem;
-  color: rgb(199, 156, 195);
+  color: #fff2da;
   min-height: 30px;
   padding: var(--gap_xsmall) var(--gap_small);
   overflow-wrap: anywhere;
   text-decoration: none;
   font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
-  background: rgb(78, 1, 78);
+  background: rgb(62 44 82 / 82%);
   display: flex;
   align-items: center;
-  align-content: center;
-  transition: all 0.1s;
+  transition:
+    background-color 150ms,
+    border-color 150ms;
 
-  &:hover {
-    background: rgb(134, 36, 163);
-    color: #fff;
+  &:hover,
+  &:focus-visible {
+    background-color: #594269;
+    border-color: #f0d4a5;
     text-decoration: underline;
+    text-underline-offset: 0.15em;
+  }
+
+  &:focus-visible {
+    outline: 2px solid #fff2da;
+    outline-offset: 2px;
   }
 }
 
 .detail_holder {
-  /* display: grid; */
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-
+  display: grid;
+  grid-template-columns: minmax(12rem, 20%) minmax(0, 1fr);
+  row-gap: var(--gap_small);
   animation: moveUp 1.3s ease-out forwards;
+
+  @media (width < 800px) {
+    grid-template-columns: minmax(0, 1fr);
+  }
 }
 
-.title_container {
-  position: sticky;
-  top: 45px;
-  container-type: scroll-state;
-  border-radius: 10px 10px 0 0;
-  width: 100%;
-  z-index: 10;
-  display: flex;
-  align-items: center;
-  align-content: center;
-  font-family: var(--primary-font);
-}
-
-.title {
-  width: 99.5%;
-  background: darkblue url("@/assets/images/blue_fabric.webp");
-  padding: var(--gap_medium);
+.detail_holder > h1 {
+  grid-column: 1 / -1;
   color: #fff;
+  font-family: var(--primary-font);
+  font-size: clamp(2rem, 5vw, 3.5rem);
+  text-shadow: 0 1px 1px #0706118a;
+  margin-top: var(--gap_large);
+  overflow-wrap: anywhere;
+}
+
+.cake_meta {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-content: start;
+  align-items: center;
+  gap: var(--gap_small);
+  background: var(--secondary-color) url("@/assets/images/blue_fabric.webp");
+  padding: var(--gap_medium);
+  border-radius: 10px;
+  color: #fff;
+  overflow-wrap: anywhere;
   box-shadow:
     var(--box_shadow),
     inset 0 0 15px rgba(0, 0, 0, 0.2);
-  transition: all 0.2s ease;
-
-  @media (width<650px) {
-    border-bottom-left-radius: 0;
-    border-bottom-right-radius: 0;
-  }
 }
 
-@container scroll-state(stuck: top) {
-  .title {
-    background-color: #ffffff;
-    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.5);
-    padding: var(--gap_small);
-    width: 100%;
-    padding-left: var(--gap_medium);
-    border-bottom-left-radius: 10px;
-    border-bottom-right-radius: 10px;
-  }
-
-  .title h1 {
-    font-size: 2.7rem;
-  }
+.baker_avatar {
+  display: grid;
+  place-items: center;
+  width: 2.75rem;
+  aspect-ratio: 1;
+  border: 3px double #956b48;
+  border-radius: 50%;
+  background: #fff2da;
+  color: #3e2c52;
+  font-size: 1.25rem;
+  box-shadow: 0 3px 8px rgb(0 0 0 / 25%);
 }
 
-h1 {
-  color: #fff;
-  font-size: 3rem;
+.cake_meta p {
+  margin: 0;
+  font-size: 0.9rem;
+  text-align: left;
+}
 
-  transition: all 0.2s ease;
+.lamplit-parchment:only-child {
+  grid-column: 1 / -1;
 }
 
 .lamplit-parchment {
@@ -424,7 +449,7 @@ h1 {
   border-radius: 28px;
   corner-shape: squircle;
   box-shadow: var(--box_shadow);
-  border: 1px solid var(--primary-color);
+  border: 1px solid rgb(149 107 72 / 45%);
 
   @media (width<1000px) {
     width: 100%;
@@ -461,12 +486,11 @@ h1 {
 
 .cake_holder {
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
   gap: var(--gap_medium);
 
-  @media (width<800px) {
-    grid-template-columns: 1fr;
-    order: 1;
+  @media (width < 1100px) {
+    grid-template-columns: minmax(0, 1fr);
   }
 }
 
