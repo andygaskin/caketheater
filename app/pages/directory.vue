@@ -1,6 +1,9 @@
 <script setup lang="ts">
-import { fetchBakerDirectory } from "@/services/bakerDirectory";
-import { countryName } from "@/utils/country";
+import {
+  directoryCountryCode,
+  directoryCountryName,
+  fetchBakerDirectory,
+} from "@/services/bakerDirectory";
 
 const { data, pending, status, error, refresh } = await useAsyncData(
   "baker-directory",
@@ -14,8 +17,7 @@ const countries = computed(() => {
   const groups = new Map<string, typeof bakers>();
 
   for (const baker of bakers) {
-    const code = baker.country === "UK" ? "GB" : baker.country;
-    const key = /^[A-Z]{2}$/.test(code) && code !== "ZZ" ? code : "";
+    const key = directoryCountryCode(baker.country);
     const group = groups.get(key) ?? [];
     group.push(baker);
     groups.set(key, group);
@@ -24,7 +26,7 @@ const countries = computed(() => {
   return Array.from(groups, ([code, group]) => ({
     code,
     id: code ? `country-${code.toLowerCase()}` : "country-unlisted",
-    name: code ? countryName(code) : "Country not listed",
+    name: directoryCountryName(code),
     bakers: group.sort(
       (a, b) =>
         alphabetize(a.name, b.name) || alphabetize(a.username, b.username),
@@ -62,9 +64,12 @@ useSeoMeta({
 
     <div class="lamplit-parchment directory_content">
       <p class="directory_intro">
-        Cake Theater is a community of bakers from around the world. Browse the
-        directory below to meet some of the baking businesses that have shared
-        their creations with us.
+        It’s said that Great Grandma Cake Theater kept the names of bakers she
+        admired in the back of her recipe book. That worked fine until she ran
+        out of pages (turns out, she admired thousands of bakers). These days,
+        professional cake makers from around the world list themselves here in
+        the Cake Theater directory. Find a cake maker near you and take a peek
+        at the creations they’ve shared with us!
       </p>
 
       <p v-if="pending || status === 'idle'" role="status">Loading bakers…</p>
@@ -96,28 +101,13 @@ useSeoMeta({
           <h2 :id="country.id">{{ country.name }}</h2>
           <ul class="baker_list">
             <li v-for="baker in country.bakers" :key="baker.slug">
-              <NuxtLink
-                class="baker_entry"
-                :class="{ premium_entry: baker.premium }"
-                :to="{
-                  name: 'profile-slug',
-                  params: { slug: baker.slug },
-                }"
-              >
-                <span class="baker_heading">
-                  <span class="baker_name">{{ baker.name }}</span>
-                  <span
-                    v-if="baker.premium"
-                    class="pi pi-star-fill premium_icon"
-                    role="img"
-                    aria-label="Premium"
-                    title="Premium"
-                  ></span>
-                </span>
-                <span v-if="baker.city || baker.state" class="baker_location">
-                  {{ [baker.city, baker.state].filter(Boolean).join(", ") }}
-                </span>
-              </NuxtLink>
+              <BakerDirectoryEntry
+                :slug="baker.slug"
+                :name="baker.name"
+                :city="baker.city"
+                :state="baker.state"
+                :premium="baker.premium"
+              />
             </li>
           </ul>
         </section>
@@ -127,6 +117,12 @@ useSeoMeta({
 </template>
 
 <style scoped>
+@media (prefers-reduced-motion: no-preference) {
+  :global(html:has(.baker_directory .country_nav)) {
+    scroll-behavior: smooth;
+  }
+}
+
 .baker_directory {
   font-family: var(--primary-font);
   overflow-wrap: anywhere;
@@ -151,6 +147,8 @@ useSeoMeta({
 
 .directory_intro {
   margin: 0 0 var(--gap_medium);
+  font-family: var(--primary-font);
+  font-size: 1.1rem;
 }
 
 .country_nav ul,
@@ -166,8 +164,7 @@ useSeoMeta({
   margin: 0 0 var(--gap_large);
 }
 
-.country_nav a,
-.baker_entry {
+.country_nav a {
   color: var(--primary-color);
 }
 
@@ -187,51 +184,12 @@ useSeoMeta({
   margin: var(--gap_small) 0 0;
 }
 
-.baker_entry {
-  display: grid;
-  gap: var(--gap_xsmall);
-  align-content: start;
-  height: 100%;
-  line-height: 1.35;
-  /* Reserve two lines each for the name and location. */
-  min-height: calc(4lh + 2 * var(--gap_small) + var(--gap_xsmall) + 2px);
-  padding: var(--gap_small);
-  border: 1px solid #dfcbbb;
-  border-radius: 8px;
-  background: #fff8ef;
-  text-decoration: none;
-}
-
-.baker_entry:focus-visible,
 .country_nav a:focus-visible {
   outline: 2px solid var(--primary-color);
   outline-offset: 2px;
 }
 
-.baker_heading {
-  display: flex;
-  align-items: baseline;
-  gap: var(--gap_small);
-}
-
-.baker_name {
-  min-width: 0;
-  font-weight: 700;
-  text-decoration: underline;
-}
-
-.baker_location {
-  color: #4e423c;
-  font-size: 0.875rem;
-}
-
-.premium_entry {
-  border-color: #82b7c7;
-  background: #e0f2f6;
-}
-
-.premium_icon {
-  color: #194f62;
-  font-size: 0.8rem;
+.baker_list li {
+  display: grid;
 }
 </style>

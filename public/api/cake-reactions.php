@@ -45,12 +45,7 @@ function ct_limit_reactions(mysqli $db): void
 
 function ct_reaction_member(mysqli $db): ?int
 {
-    if (!ct_account_login_enabled() || !isset($_COOKIE[CT_ACCOUNT_SESSION])) {
-        return null;
-    }
-    ct_account_start_session();
-    $id = ($_SESSION['expires_at'] ?? 0) > time() ? ($_SESSION['account_id'] ?? null) : null;
-    session_write_close();
+    $id = ct_cake_viewer_id($db);
     if (!$id || !$db->execute_query('SELECT ID FROM accounts WHERE ID = ? AND active = 1', [$id])->num_rows) {
         return null;
     }

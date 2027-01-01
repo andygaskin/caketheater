@@ -8,11 +8,11 @@ require_once __DIR__ . '/_json.php';
 try {
     $db = ct_db();
     $rows = $db->execute_query("
-        SELECT a.username, a.slug, a.organization, a.city, a.state, a.country, a.account_type
+        SELECT a.username, a.slug, a.display_name, a.organization, a.city, a.state, a.country, a.account_type
         FROM accounts a
         WHERE a.active = 1
           AND TRIM(a.username) <> ''
-          AND TRIM(a.organization) <> ''
+          AND a.directory_enabled = 1
           AND EXISTS (
               SELECT 1 FROM cakes c WHERE c.user_id = a.ID AND c.active = 1
           )
@@ -20,9 +20,12 @@ try {
 
     $bakers = [];
     foreach ($rows as $row) {
-        $name = trim(html_entity_decode($row['organization'], ENT_QUOTES | ENT_HTML5, 'UTF-8'));
+        $name = trim(html_entity_decode((string)$row['organization'], ENT_QUOTES | ENT_HTML5, 'UTF-8'));
         if (preg_match('/[^\s\p{Z}]/u', $name) !== 1) {
-            continue;
+            $name = trim($row['display_name']);
+            if ($name === '') {
+                $name = $row['username'];
+            }
         }
 
         $bakers[] = [

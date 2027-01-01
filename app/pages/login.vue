@@ -1,10 +1,22 @@
 <script setup lang="ts">
 useHead({ title: "Log In - Cake Theater" });
 
-const loginEnabled = import.meta.dev;
+const registrationEnabled = import.meta.dev;
 const route = useRoute();
 const submittingCake = computed(() => route.query.next === "submit-cake");
 const { session, busy, errorMessage, loadSession, sign } = useAccountSession();
+const mounted = ref(false);
+const loginEnabled = computed(
+  () =>
+    import.meta.dev ||
+    (mounted.value && (route.query.a === "1" || !!session.value?.account)),
+);
+onMounted(() => {
+  mounted.value = true;
+});
+watch(loginEnabled, (enabled) => {
+  if (enabled && !session.value) loadSession();
+});
 const username = ref("");
 const password = ref("");
 
@@ -16,6 +28,18 @@ async function logIn() {
   password.value = "";
   if (success) username.value = "";
   if (success && submittingCake.value) await navigateTo("/submit-cake");
+  if (
+    success &&
+    route.query.next === "edit-cake" &&
+    typeof route.query.slug === "string"
+  ) {
+    await navigateTo({
+      name: "cakes-slug-edit",
+      params: { slug: route.query.slug },
+    });
+  }
+  if (success && route.query.next === "account-settings")
+    await navigateTo("/account-settings");
 }
 </script>
 
@@ -33,8 +57,7 @@ async function logIn() {
     </ClientOnly>
     <p v-if="!loginEnabled">
       We’re planning to bring Cake Theater accounts back! We’ll share
-      instructions when you can log in again. (It's currently not ready-- your
-      old login will not work.)
+      instructions when you can log in again.
     </p>
     <template v-if="loginEnabled">
       <p v-if="errorMessage" role="alert">{{ errorMessage }}</p>
@@ -49,7 +72,7 @@ async function logIn() {
         <NuxtLink v-if="submittingCake" to="/submit-cake"
           >Continue to Submit a Cake</NuxtLink
         >
-        <button type="button" :disabled="busy" @click="sign()">Log Out</button>
+        <ButtonPrimary :loading="busy" @click="sign()">Log Out</ButtonPrimary>
       </div>
       <form v-else-if="session" class="login-fields" @submit.prevent="logIn">
         <label for="login-username">Username</label>
@@ -69,20 +92,23 @@ async function logIn() {
           autocomplete="current-password"
           required
         />
-        <button type="submit" :disabled="busy">
+        <ButtonPrimary type="submit" :loading="busy" fluid>
           {{ busy ? "Logging in…" : "Log In" }}
-        </button>
-        <p>
+        </ButtonPrimary>
+        <CakeDivider v-if="registrationEnabled" />
+        <p v-if="registrationEnabled">
           New to Cake Theater?
-          <NuxtLink :to="submittingCake ? '/signup?next=submit-cake' : '/signup'">
+          <NuxtLink
+            :to="submittingCake ? '/signup?next=submit-cake' : '/signup'"
+          >
             Sign up
           </NuxtLink>
         </p>
       </form>
       <p v-else-if="!errorMessage" role="status">Checking login status…</p>
-      <button v-else type="button" :disabled="busy" @click="loadSession">
+      <ButtonPrimary v-else :loading="busy" @click="loadSession">
         Try Again
-      </button>
+      </ButtonPrimary>
     </template>
   </section>
 </template>
@@ -103,28 +129,16 @@ async function logIn() {
   gap: var(--gap_small);
 }
 
-.login-panel input,
-.login-panel button {
+.login-fields button {
+  justify-self: start;
+}
+
+.login-panel input {
+  width: 100%;
   font: inherit;
   min-height: 44px;
   padding: 0.5rem 0.75rem;
   border: 1px solid #5b3567;
   border-radius: 6px;
-}
-
-.login-panel input {
-  width: 100%;
-}
-
-.login-panel button {
-  justify-self: start;
-  background: #4c235d;
-  color: #fff;
-  cursor: pointer;
-}
-
-.login-panel button:disabled {
-  opacity: 0.65;
-  cursor: wait;
 }
 </style>

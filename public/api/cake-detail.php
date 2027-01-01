@@ -5,9 +5,12 @@ declare(strict_types=1);
 require_once __DIR__ . '/_db.php';
 require_once __DIR__ . '/_json.php';
 require_once __DIR__ . '/_cake-categories.php';
+require_once __DIR__ . '/_account-session.php';
 
 try {
     $db = ct_db();
+    $viewerId = ct_cake_viewer_id($db);
+    $admin = ct_is_admin($db, $viewerId);
 
     // Validate/normalize slug input
     $slug = isset($_GET['slug']) ? trim((string)$_GET['slug']) : '';
@@ -21,6 +24,7 @@ try {
     $sql = "
         SELECT
             c.ID                AS cake_id,
+            c.active            AS cake_active,
             c.slug              AS cake_slug,
             c.title             AS cake_title,
             c.description       AS cake_description,
@@ -28,7 +32,9 @@ try {
             c.created_at        AS cake_created_at,
             c.cover_image_id    AS cake_cover_image_id,
 
+            a.ID                AS baker_id,
             a.display_name      AS baker_display_name,
+            a.account_type      AS baker_account_type,
             a.country           AS baker_country,
             a.username          AS baker_username,
             a.slug              AS baker_slug,
@@ -44,7 +50,7 @@ try {
             ON ci.cake_id = c.ID
            AND ci.active = ?
         WHERE c.slug = ?
-          AND c.active = ?
+          AND (c.active = 1 OR (c.active = 0 AND (c.user_id = ? OR ? = 1)))
           AND a.active = ?
         ORDER BY
             (ci.ID = c.cover_image_id) DESC,
@@ -54,7 +60,7 @@ try {
     ";
 
     $active = 1;
-    $result = $db->execute_query($sql, [$active, $slug, $active, $active]);
+    $result = $db->execute_query($sql, [$active, $slug, $viewerId, (int)$admin, $active]);
     $rows = $result->fetch_all(MYSQLI_ASSOC);
 
     if (!$rows) {
@@ -64,10 +70,23 @@ try {
 
     // Base cake/baker details come from first row
     $first = $rows[0];
+    $bakerId = (int)$first['baker_id'];
+    $cakeCount = $db->execute_query(
+        "SELECT COUNT(*) FROM cakes WHERE user_id = ? AND active = 1",
+        [$bakerId]
+    )->fetch_row()[0];
+    $badges = $db->execute_query("
+        SELECT ab.ID AS id, b.title AS name
+        FROM accounts_badges ab
+        JOIN badges b ON b.ID = ab.badge_id
+        WHERE ab.account_id = ? AND ab.active = 'Y'
+        ORDER BY ab.award_date, ab.ID
+    ", [$bakerId])->fetch_all(MYSQLI_ASSOC);
 
     //normalize
     $cake = [
         'id' => (int)$first['cake_id'],
+        'active' => (bool)$first['cake_active'],
         'slug' => (string)$first['cake_slug'],
         'title' => (string)$first['cake_title'],
         'description' => $first['cake_description'] !== null ? (string)$first['cake_description'] : '',
@@ -76,9 +95,12 @@ try {
         'cover_image_id' => (int)$first['cake_cover_image_id'],
         'baker' => [
             'display_name' => (string)$first['baker_display_name'],
+            'premium' => (int)$first['baker_account_type'] === 1,
             'country' => (string)$first['baker_country'],
             'username' => (string)$first['baker_username'],
             'slug' => (string)$first['baker_slug'],
+            'cake_count' => (int)$cakeCount,
+            'badges' => $badges,
         ],
         'images' => [],
         'categories' => [],
@@ -102,6 +124,10 @@ try {
 
 
     $cake['categories'] = ct_cake_categories($db, $cake['id']);
+    if ($admin) {
+        require_once __DIR__ . '/_featured.php';
+        $cake['featured'] = ct_on_homepage($db, $cake['id']);
+    }
 
     $sqlComments = "
         SELECT cm.ID AS comment_id, cm.comment_text, cm.created_at AS comment_created_at,

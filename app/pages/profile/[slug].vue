@@ -1,6 +1,5 @@
 <script setup lang="ts">
 import { fetchBakerProfile } from "@/services/bakerProfile";
-import { countryName } from "@/utils/country";
 import Chip from "primevue/chip";
 
 const route = useRoute();
@@ -10,21 +9,34 @@ const { data, pending, status, error, refresh } = await useAsyncData(
   () => `baker-profile:${slug.value}`,
   async () => {
     const requestedSlug = slug.value;
-    return { requestedSlug, ...await fetchBakerProfile(requestedSlug) };
+    return { requestedSlug, ...(await fetchBakerProfile(requestedSlug)) };
   },
   { server: false, lazy: true },
 );
 
 const profile = computed(() => data.value?.profile);
-watch(data, (result) => {
-  if (!result || result.requestedSlug !== slug.value || result.profile.slug === slug.value) return;
-  void router.replace({
-    name: "profile-slug",
-    params: { slug: result.profile.slug },
-    query: route.query,
-    hash: route.hash,
-  });
-}, { immediate: true });
+const { account } = useAccountSession();
+const isOwner = computed(
+  () => !!account.value?.slug && account.value.slug === profile.value?.slug,
+);
+watch(
+  data,
+  (result) => {
+    if (
+      !result ||
+      result.requestedSlug !== slug.value ||
+      result.profile.slug === slug.value
+    )
+      return;
+    void router.replace({
+      name: "profile-slug",
+      params: { slug: result.profile.slug },
+      query: route.query,
+      hash: route.hash,
+    });
+  },
+  { immediate: true },
+);
 const displayName = computed(
   () => profile.value?.display_name.trim() || profile.value?.slug,
 );
@@ -39,36 +51,60 @@ const notFound = computed(() => error.value?.statusCode === 404);
 
 useSeoMeta({
   title: () =>
-    displayName.value ? `${displayName.value} — Cake Theater` : "Baker Profile — Cake Theater",
+    displayName.value
+      ? `${displayName.value} — Cake Theater`
+      : "Baker Profile — Cake Theater",
   description: () =>
     profile.value?.description.trim().slice(0, 160) ||
-    (displayName.value ? `See ${displayName.value}’s submitted cakes on Cake Theater.` : undefined),
+    (displayName.value
+      ? `See ${displayName.value}’s submitted cakes on Cake Theater.`
+      : undefined),
   robots: () => (notFound.value ? "noindex" : undefined),
 });
 
 useHead(() => ({
   link: profile.value
-    ? [{
-        rel: "canonical",
-        href: `https://caketheater.com${router.resolve({
-          name: "profile-slug",
-          params: { slug: profile.value.slug },
-        }).href}`,
-      }]
+    ? [
+        {
+          rel: "canonical",
+          href: `https://caketheater.com${
+            router.resolve({
+              name: "profile-slug",
+              params: { slug: profile.value.slug },
+            }).href
+          }`,
+        },
+      ]
     : [],
 }));
 </script>
 
 <template>
   <div class="baker_profile">
-    <header v-if="data && profile" class="profile_title">
-      <h1>{{ displayName }}</h1>
-      <p v-if="profile.organization?.trim()">{{ profile.organization }}</p>
-      <p v-if="profile.country">{{ countryName(profile.country) }}</p>
-    </header>
+    <BakerProfileHeader
+      v-if="data && profile"
+      :display-name="displayName || profile.slug"
+      :organization="profile.organization"
+      :country="profile.country"
+      :premium="profile.premium"
+      :website="profile.website"
+    >
+      <template #actions>
+        <ButtonPrimary
+          v-if="isOwner"
+          to="/account-settings"
+          class="edit_profile"
+          icon="pi pi-pencil"
+        >
+          Edit Profile
+        </ButtonPrimary>
+      </template>
+    </BakerProfileHeader>
 
     <div class="lamplit-parchment profile_content">
-      <div v-if="pending || status === 'idle'" role="status">Loading profile…</div>
+      <div v-if="pending || status === 'idle'" role="status">
+        Loading profile…
+      </div>
       <div v-else-if="error" role="alert">
         <template v-if="notFound">
           <h1>Baker not found</h1>
@@ -86,7 +122,10 @@ useHead(() => ({
           class="profile_details body_text"
         >
           <p v-if="profile.description.trim()">{{ profile.description }}</p>
-          <section v-if="specialties.length" aria-labelledby="profile-specialties">
+          <section
+            v-if="specialties.length"
+            aria-labelledby="profile-specialties"
+          >
             <h2 id="profile-specialties">Specialties</h2>
             <ul class="specialty_list" role="list">
               <li v-for="specialty in specialties" :key="specialty">
@@ -99,7 +138,7 @@ useHead(() => ({
         <section aria-labelledby="profile-cakes">
           <h2 id="profile-cakes">Submitted cakes</h2>
           <ul v-if="data.cakes.length" class="profile_cakes">
-            <li v-for="cake in data.cakes" :key="cake.slug">
+            <li v-for="cake in data.cakes" :key="cake.slug" class="cake_item">
               <CakeMatCard
                 v-if="cake.cover_filename"
                 :slug="cake.slug"
@@ -110,6 +149,9 @@ useHead(() => ({
               <NuxtLink v-else :to="`/cakes/${cake.slug}`" class="text_cake">
                 {{ cake.title }}
               </NuxtLink>
+              <span v-if="cake.active === false" class="hidden_label">
+                <i class="pi pi-eye-slash" aria-hidden="true" /> Hidden
+              </span>
             </li>
           </ul>
           <p v-else>No cakes yet.</p>
@@ -123,22 +165,6 @@ useHead(() => ({
 .baker_profile {
   font-family: var(--primary-font);
   overflow-wrap: anywhere;
-}
-
-.profile_title {
-  padding: var(--gap_medium);
-  border-radius: 10px 10px 0 0;
-  background: var(--secondary-color) url("@/assets/images/blue_fabric.webp");
-  color: #fff;
-  box-shadow: var(--box_shadow);
-}
-
-.profile_title h1 {
-  font-size: clamp(2rem, 5vw, 3rem);
-}
-
-.profile_title p {
-  margin: var(--gap_xsmall) 0 0;
 }
 
 .profile_title + .profile_content {
@@ -172,6 +198,11 @@ useHead(() => ({
   max-width: 100%;
 }
 
+.edit_profile {
+  margin-inline-start: auto;
+  border-color: #654f6b88;
+}
+
 .profile_cakes {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(min(100%, 11rem), 1fr));
@@ -179,6 +210,24 @@ useHead(() => ({
   margin: var(--gap_medium) 0 0;
   padding: 0;
   list-style: none;
+}
+
+.cake_item {
+  position: relative;
+}
+.hidden_label {
+  position: absolute;
+  top: 0.4rem;
+  left: 0.4rem;
+  border-radius: 1rem;
+  padding: 0.3rem 0.65rem;
+  background: #432150;
+  color: white;
+  font-size: 0.9rem;
+  pointer-events: none;
+}
+.text_cake:has(+ .hidden_label) {
+  padding-top: 2.75rem;
 }
 
 .text_cake {

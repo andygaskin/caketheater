@@ -1,6 +1,7 @@
 export type CategoryChild = {
   name: string;
   slug: string;
+  hidden?: boolean;
 };
 
 export type CategoryGroup = {
@@ -9,7 +10,7 @@ export type CategoryGroup = {
   children: CategoryChild[];
 };
 
-export const categoryMenu: CategoryGroup[] = [
+export const categoryGroups: CategoryGroup[] = [
   {
     name: "Occasion",
     slug: "occasion",
@@ -18,9 +19,10 @@ export const categoryMenu: CategoryGroup[] = [
       { name: "Baby Shower", slug: "baby-shower" },
       { name: "Graduation", slug: "graduation" },
       { name: "Wedding", slug: "wedding" },
-      { name: "Baptism", slug: "baptism" },
-      { name: "Communion", slug: "communion" },
+      { name: "Baptism", slug: "baptism", hidden: true },
+      { name: "Communion", slug: "communion", hidden: true },
       { name: "Anniversary", slug: "anniversary" },
+      { name: "Special Events", slug: "special-events" },
     ],
   },
   {
@@ -49,16 +51,25 @@ export const categoryMenu: CategoryGroup[] = [
     name: "Holiday",
     slug: "holiday",
     children: [
-      { name: "Halloween", slug: "halloween" },
-      { name: "Christmas", slug: "christmas" },
+      { name: "New Year's", slug: "new-years" },
       { name: "Valentine's Day", slug: "valentines-day" },
       { name: "Easter", slug: "easter" },
+      { name: "Halloween", slug: "halloween" },
+      { name: "Christmas", slug: "christmas" },
     ],
   },
 ];
 
+// Hide categories from navigation only. Keep their URLs and cake assignments available.
+export const categoryMenu = categoryGroups
+  .map((group) => ({
+    ...group,
+    children: group.children.filter((child) => !child.hidden),
+  }))
+  .filter((group) => group.children.length > 0);
+
 export function findCategoryBySlug(slug: string) {
-  for (const group of categoryMenu) {
+  for (const group of categoryGroups) {
     const category = group.children.find((child) => child.slug === slug);
 
     if (category) {

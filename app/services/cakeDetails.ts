@@ -1,6 +1,10 @@
+type BakerBadge = { id: number; name: string };
+
 export type CakeDetailApiResponse = {
   cake: {
     id: number;
+    active?: boolean;
+    featured?: boolean;
     slug: string;
     title: string;
     description: string;
@@ -9,6 +13,9 @@ export type CakeDetailApiResponse = {
     cover_image_id: number;
     baker: {
       display_name: string;
+      cake_count: number;
+      premium: boolean;
+      badges: BakerBadge[];
       country: string;
       slug?: string;
     };
@@ -39,6 +46,8 @@ export type CakeDetailApiResponse = {
 
 export type CakeDetail = {
   id: number;
+  active: boolean;
+  featured?: boolean;
   slug: string;
   title: string;
   description: string;
@@ -47,6 +56,9 @@ export type CakeDetail = {
   coverImageId: number;
   baker: {
     displayName: string;
+    cakeCount: number;
+    premium: boolean;
+    badges: BakerBadge[];
     country: string;
     slug?: string;
   };
@@ -78,6 +90,8 @@ function normalizeCake(
 ): CakeDetail {
   return {
     id: apiCake.id,
+    active: apiCake.active !== false,
+    featured: apiCake.featured,
     slug: apiCake.slug,
     title: apiCake.title,
     description: apiCake.description,
@@ -86,6 +100,9 @@ function normalizeCake(
     coverImageId: apiCake.cover_image_id,
     baker: {
       displayName: apiCake.baker.display_name,
+      cakeCount: apiCake.baker.cake_count,
+      premium: apiCake.baker.premium,
+      badges: apiCake.baker.badges,
       country: apiCake.baker.country,
       slug: apiCake.baker.slug,
     },

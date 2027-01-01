@@ -2,12 +2,15 @@ type BakerProfile = {
   profile: {
     slug: string;
     display_name: string;
+    premium: boolean;
     country: string;
     organization: string | null;
     description: string;
+    website: string | null;
     specialization: string;
   };
   cakes: {
+    active?: boolean;
     slug: string;
     title: string;
     cover_filename: string | null;

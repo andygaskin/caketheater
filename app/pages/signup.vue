@@ -44,20 +44,7 @@ async function register() {
           >
         </p>
         <div>
-          <label for="signup-email">Email address</label>
-          <InputText
-            id="signup-email"
-            v-model="email"
-            name="email"
-            type="email"
-            autocomplete="email"
-            maxlength="254"
-            required
-            fluid
-          />
-        </div>
-        <div>
-          <label for="signup-username">Username</label>
+          <label for="signup-username">Select a Username</label>
           <InputText
             id="signup-username"
             v-model="username"
@@ -72,11 +59,30 @@ async function register() {
             fluid
           />
           <small id="username-help">
-            This will be your public name. You can choose how your name or
-            business appears later. Use 3–30 characters, starting with a letter
-            or number. Underscores and hyphens are welcome too.
+            Choose wisely&ndash; your username can't be changed. (But you can
+            change how your name or business appears later.)
+          </small>
+          <small v-if="username" id="username-help">
+            <strong>Preview how it looks:</strong><br />
+            @{{ username.toLowerCase() }}<br />
+            caketheater.com/profile/{{ username.toLowerCase() }}
           </small>
         </div>
+        <div>
+          <label for="signup-email">Email address</label>
+          <InputText
+            id="signup-email"
+            v-model="email"
+            name="email"
+            type="email"
+            autocomplete="email"
+            placeholder="you@example.com"
+            maxlength="254"
+            required
+            fluid
+          />
+        </div>
+
         <div>
           <label for="signup-password">Password</label>
           <Password
@@ -97,10 +103,14 @@ async function register() {
             >Use 12 - 128 characters. A few words work well.</small
           >
         </div>
-        <Button type="submit" label="Create account" :loading="busy" fluid />
+        <ButtonPrimary type="submit" :loading="busy" fluid
+          >Create account</ButtonPrimary
+        >
       </form>
       <p v-else-if="!errorMessage" role="status">Checking login status…</p>
-      <Button v-else label="Try again" :loading="busy" @click="loadSession" />
+      <ButtonPrimary v-else :loading="busy" @click="loadSession"
+        >Try again</ButtonPrimary
+      >
     </template>
   </section>
 </template>
@@ -141,17 +151,7 @@ async function register() {
   margin-block: var(--gap_small);
 }
 
-.signup-panel :deep(input),
-.signup-panel button {
+.signup-panel :deep(input) {
   min-height: 44px;
-}
-
-.signup-panel button {
-  --p-button-primary-background: #4c235d;
-  --p-button-primary-border-color: #4c235d;
-  --p-button-primary-hover-background: #653178;
-  --p-button-primary-hover-border-color: #653178;
-  --p-button-primary-color: white;
-  --p-button-primary-hover-color: white;
 }
 </style>

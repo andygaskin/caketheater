@@ -1,6 +1,13 @@
 <script setup lang="ts">
 useSeoMeta({ title: "Logged Out - Cake Theater", robots: "noindex" });
-const { account } = useAccountSession();
+const { account, logoutCounts } = useAccountSession();
+// Consume the recap once so later visits don't show a previous baker's counts.
+const counts = logoutCounts.value;
+logoutCounts.value = null;
+
+function cakeLabel(count: number) {
+  return count === 1 ? "1 cake" : `${count.toLocaleString("en-US")} cakes`;
+}
 </script>
 
 <template>
@@ -12,31 +19,41 @@ const { account } = useAccountSession();
     <template v-else>
       <h1>You've successfully logged out.</h1>
       <p>That's a wrap! See you next time!</p>
-      <NuxtLink class="login-button" to="/login">Log back in</NuxtLink>
+      <div v-if="counts" class="cake-recap">
+        <p v-if="counts.today">
+          You shared <strong>{{ cakeLabel(counts.today) }}</strong> today!
+          Thanks for making Cake Theater a little sweeter. Great Grandma Cake
+          Theater is proud of you (we assume).
+        </p>
+        <p v-else-if="counts.thisYear">
+          You've shared <strong>{{ cakeLabel(counts.thisYear) }}</strong> so far
+          this year. Nice work! Keep those creations coming!
+        </p>
+        <p v-else-if="counts.total">
+          You've shared <strong>{{ cakeLabel(counts.total) }}</strong> with Cake
+          Theater over the years. We'd love to see what you've been baking
+          lately!
+        </p>
+        <p v-else>
+          Every baker has a first cake to share. We'd love to see yours!
+        </p>
+      </div>
+      <CakeDivider />
+      <ButtonPrimary to="/login">Log back in</ButtonPrimary>
     </template>
   </section>
 </template>
 
 <style scoped>
 .logout-panel {
-  max-width: 34rem;
+  max-width: 39rem;
   margin-inline: auto;
   padding: clamp(1rem, 4vw, var(--gap_large));
   text-align: center;
 }
 
-.login-button {
-  display: inline-block;
-  padding: 0.625rem 1rem;
-  border-radius: 6px;
-  background: #4c235d;
-  color: white;
-  text-decoration: none;
-}
-
-.login-button:hover,
-.login-button:focus-visible {
-  background: #66347b;
-  text-decoration: underline;
+.cake-recap {
+  margin-top: var(--gap_medium);
+  text-wrap: pretty;
 }
 </style>

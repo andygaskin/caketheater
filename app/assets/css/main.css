@@ -105,6 +105,9 @@ body {
   --primary-color: #2f1068; /*purple*/
   --secondary-color: #233870; /*blue*/
   --tertiary-color: #f47825; /*orange*/
+  --button-primary-bg: #4c235d;
+  --button-primary-hover: #66347b;
+  --button-primary-active: #381944;
 
   /*sizing*/
   --gap_xlarge: 75px;

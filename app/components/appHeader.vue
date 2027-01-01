@@ -81,7 +81,7 @@ watch(() => route.path, closeMenuPopovers);
         class="login_link"
         @click="closeMenuPopovers"
       >
-        Log In
+        <span>Log In</span>
       </NuxtLink>
       <template v-else>
         <button
@@ -104,8 +104,10 @@ watch(() => route.path, closeMenuPopovers);
               @click="showComingSoon('Coins')"
             >
               <img class="coin_icon" src="@/assets/images/coin.png" alt="" />
-              <strong>{{ account.coins }}</strong>
-              {{ account.coins === 1 ? "Coin" : "Coins" }}
+              <span>
+                <strong>{{ account.coins }}</strong>
+                {{ account.coins === 1 ? "Coin" : "Coins" }}
+              </span>
             </button>
             <NuxtLink
               :to="{
@@ -115,23 +117,11 @@ watch(() => route.path, closeMenuPopovers);
               @click="closeMenuPopovers"
             >
               <i class="pi pi-trophy" aria-hidden="true" />
-              <strong>{{ account.badges ?? "—" }}</strong> Badges
+              <span
+                ><strong>{{ account.badges ?? "—" }}</strong> Badges</span
+              >
             </NuxtLink>
           </div>
-          <button
-            type="button"
-            aria-haspopup="dialog"
-            @click="showComingSoon('Cakes')"
-          >
-            Cakes
-          </button>
-          <button
-            type="button"
-            aria-haspopup="dialog"
-            @click="showComingSoon('Account Settings')"
-          >
-            Account Settings
-          </button>
           <NuxtLink
             :to="{
               name: 'profile-slug',
@@ -139,7 +129,13 @@ watch(() => route.path, closeMenuPopovers);
             }"
             @click="closeMenuPopovers"
           >
-            View Profile
+            Profile &amp; Cakes
+          </NuxtLink>
+          <NuxtLink to="/account-settings" @click="closeMenuPopovers">
+            Account Settings
+          </NuxtLink>
+          <NuxtLink to="/contact" @click="closeMenuPopovers">
+            Help &amp; Support
           </NuxtLink>
           <hr />
           <button type="button" :disabled="busy" @click="sign()">
@@ -500,6 +496,7 @@ watch(() => route.path, closeMenuPopovers);
   cursor: pointer;
   font-family: var(--primary-font);
   font-size: 1.6rem;
+  font-weight: 600;
   text-decoration: none;
   text-shadow: 1px 1px 1px rgba(0, 0, 0, 0.418);
   display: flex;
@@ -844,6 +841,7 @@ watch(() => route.path, closeMenuPopovers);
 }
 
 .account_dropdown {
+  font-family: system-ui, "Segoe UI", sans-serif;
   position-anchor: --account-toggle;
   position-area: bottom span-left;
   @supports not (position-area: bottom) {
@@ -874,6 +872,7 @@ watch(() => route.path, closeMenuPopovers);
 
 .account_counts {
   display: grid;
+  margin-block-end: var(--gap_small);
   grid-template-columns: 1fr 1fr;
   gap: 0.5rem;
   background: white;
@@ -919,7 +918,10 @@ watch(() => route.path, closeMenuPopovers);
   &:hover,
   &:focus-visible {
     background: rgba(255, 255, 255, 0.123);
-    text-decoration: underline;
+
+    span {
+      text-decoration: underline;
+    }
   }
 
   &:focus-visible {

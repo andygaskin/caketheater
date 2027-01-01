@@ -5,12 +5,27 @@ type Account = {
   coins: number;
   badges: number | null;
   country: string;
+  firstName: string;
+  lastName: string;
+  address1: string;
+  address2: string;
+  postalCode: string;
+  city: string;
+  state: string;
   organization: string | null;
+  directoryEnabled: boolean;
   description: string;
+  website: string;
   specialization: string;
+  premium: boolean;
+  isAdmin: boolean;
+  notifyComments: boolean;
+  newsletter: boolean;
+  commentPrefs: string;
 };
 
 type AccountSession = { account: Account | null; csrfToken: string };
+type CakeCounts = { today: number; thisYear: number; total: number };
 const endpoint = "/api/account-session.php";
 
 export function useAccountSession() {
@@ -23,9 +38,10 @@ export function useAccountSession() {
   const busy = useState("account-busy", () => false);
   const errorMessage = useState("account-error", () => "");
   const account = computed(() => session.value?.account);
+  const logoutCounts = useState<CakeCounts | null>("logout-cake-counts", () => null);
 
   async function loadSession() {
-    if (!import.meta.dev || busy.value) return;
+    if (busy.value) return;
     busy.value = true;
     errorMessage.value = "";
     try {
@@ -38,21 +54,29 @@ export function useAccountSession() {
     }
   }
 
-  async function sign(credentials?: { username: string; password: string; email?: string }) {
+  async function sign(credentials?: {
+    username: string;
+    password: string;
+    email?: string;
+  }) {
     if (busy.value || !session.value) return false;
     busy.value = true;
     errorMessage.value = "";
     try {
-      const { dailyCoinAwarded, ...result } = await $fetch<
-        AccountSession & { dailyCoinAwarded?: boolean }
+      const { dailyCoinAwarded, cakeCounts, ...result } = await $fetch<
+        AccountSession & { dailyCoinAwarded?: boolean; cakeCounts?: CakeCounts | null }
       >(endpoint, {
         method: "POST",
         headers: { "X-CT-CSRF-Token": session.value.csrfToken },
         body: credentials
-          ? { action: credentials.email === undefined ? "login" : "signup", ...credentials }
+          ? {
+              action: credentials.email === undefined ? "login" : "signup",
+              ...credentials,
+            }
           : { action: "logout" },
       });
       session.value = credentials ? result : null;
+      logoutCounts.value = credentials ? null : cakeCounts ?? null;
 
       if (dailyCoinAwarded && result.account) {
         const { displayName, username } = result.account;
@@ -61,7 +85,7 @@ export function useAccountSession() {
         toast.add({
           styleClass: "daily-coin-toast",
           severity: "success",
-          summary: "A tiny deposit (1 coin) was added to your account!",
+          summary: "A tiny deposit (1 coin) was added to your account! Nice!",
           detail: `Thanks for logging in today, ${displayName || username}!`,
           life: 12000,
         });
@@ -80,14 +104,21 @@ export function useAccountSession() {
     }
     if (!credentials) {
       await router.replace("/logged-out");
-      await loadSession();
+      if (import.meta.dev) await loadSession();
     }
     return true;
   }
 
   onMounted(() => {
-    if (!session.value) loadSession();
+    // The hint contains no credentials. PHP verifies the HttpOnly session.
+    if (
+      !session.value &&
+      (import.meta.dev ||
+        document.cookie.split("; ").includes("ct_signed_in=1"))
+    ) {
+      loadSession();
+    }
   });
 
-  return { account, session, busy, errorMessage, loadSession, sign };
+  return { account, session, busy, errorMessage, loadSession, sign, logoutCounts };
 }

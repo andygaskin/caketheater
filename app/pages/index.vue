@@ -4,9 +4,20 @@
 // });
 import { fetchFeatured } from "~/services/featured";
 
-const { data, pending, error } = await useAsyncData("featured", fetchFeatured, {
-  server: !import.meta.dev,
-});
+const { data, pending, error, refresh } = await useAsyncData(
+  "featured",
+  fetchFeatured,
+  { server: !import.meta.dev },
+);
+
+if (import.meta.prerender && error.value) {
+  throw createError({
+    statusCode: 502,
+    statusMessage: "Unable to prerender featured cakes",
+    cause: error.value,
+  });
+}
+
 const featuredCakes = computed(() => data.value?.slice(0, 4) ?? []);
 
 useHead({
@@ -27,9 +38,9 @@ useHead({
     <p v-if="pending">Loading cakes...</p>
 
     <!-- Error -->
-    <div v-else-if="error">
-      <p>Unable to load featured cakes.</p>
-      <pre style="white-space: pre-wrap">{{ error }}</pre>
+    <div v-else-if="error" role="alert">
+      <p>Featured cakes are temporarily unavailable. 😪</p>
+      <button type="button" @click="refresh()">Try again</button>
     </div>
 
     <section
@@ -109,5 +120,4 @@ useHead({
     display: none;
   }
 }
-
 </style>

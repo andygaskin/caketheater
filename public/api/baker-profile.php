@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 require_once __DIR__ . '/_db.php';
 require_once __DIR__ . '/_json.php';
+require_once __DIR__ . '/_website.php';
+require_once __DIR__ . '/_account-session.php';
 
 $slug = $_GET['slug'] ?? '';
 if (!is_string($slug) || !preg_match('/\A[^\/\p{C}]{1,50}\z/u', $slug)) {
@@ -12,8 +14,11 @@ if (!is_string($slug) || !preg_match('/\A[^\/\p{C}]{1,50}\z/u', $slug)) {
 
 try {
     $db = ct_db();
+    $viewerId = ct_cake_viewer_id($db);
     $account = $db->execute_query("
-        SELECT ID, slug, display_name, country, organization, description, specialization
+        SELECT ID, slug, display_name, account_type, country,
+               IF(directory_enabled = 1, organization, NULL) AS organization,
+               description, specialization, website
         FROM accounts
         WHERE slug = ? AND active = 1
     ", [$slug])->fetch_assoc();
@@ -23,7 +28,7 @@ try {
     }
 
     $cakes = $db->execute_query("
-        SELECT c.slug, c.title, (
+        SELECT c.slug, c.title, c.active, (
             SELECT ci.filename
             FROM cake_images ci
             WHERE ci.cake_id = c.ID AND ci.active = 1 AND ci.filename <> ''
@@ -31,11 +36,16 @@ try {
             LIMIT 1
         ) AS cover_filename
         FROM cakes c
-        WHERE c.user_id = ? AND c.active = 1
+        WHERE c.user_id = ? AND (c.active = 1 OR (c.active = 0 AND c.user_id = ?))
         ORDER BY c.created_at DESC, c.ID DESC
-    ", [(int)$account['ID']])->fetch_all(MYSQLI_ASSOC);
+    ", [(int)$account['ID'], $viewerId])->fetch_all(MYSQLI_ASSOC);
+    foreach ($cakes as $index => $cake) {
+        $cakes[$index]['active'] = (bool)$cake['active'];
+    }
 
-    unset($account['ID']);
+    $account['premium'] = (int)$account['account_type'] === 1;
+    $account['website'] = $account['premium'] ? ct_website_url((string)$account['website']) : null;
+    unset($account['ID'], $account['account_type']);
     $account['description'] ??= '';
     $account['specialization'] ??= '';
     ct_json(['profile' => $account, 'cakes' => $cakes]);

@@ -132,6 +132,7 @@ export default defineNuxtConfig({
     "/advertise": { prerender: true },
     "/contact": { prerender: true },
     "/login": { prerender: true },
+    "/account-settings": { prerender: true },
     "/logged-out": { prerender: true },
     "/submit-cake": { prerender: true },
     "/cakes": { ssr: true, prerender: true },
